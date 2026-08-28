@@ -1,0 +1,1 @@
+<img src="/icons/192x192.png" alt="Logo">

@@ -1,0 +1,26 @@
+name: Local Config
+version: 1.0.0
+schema: v1
+models:
+  - name: "192.168.69.27 - qwen3:14b"
+    provider: ollama
+    model: qwen3:14b
+    apiBase: "http://192.168.69.27:11434"
+    roles:
+      - chat
+      - edit
+      - apply
+      - autocomplete
+      - embed
+  - name: "192.168.69.27 - qwen3.5-9b-claude4.6"
+    provider: ollama
+    model: qwen3.5-9b-claude4.6
+    apiBase: "http://192.168.69.27:11434"
+    roles:
+      - chat
+      - edit
+      - apply
+      - autocomplete
+      - embed
+
+      

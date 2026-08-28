@@ -1,0 +1,11 @@
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+@layer utilities {
+  .bg-coinbit {
+    background: linear-gradient(135deg, #0e0e2a, #1b1b38);
+  }
+}
