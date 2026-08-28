@@ -24,9 +24,8 @@
 
             <flux:navlist variant="outline">
 
-                <flux:navlist.group :heading="__('Dashboard Bengkel')" class="grid">
-                    <flux:navlist.item icon="squares-2x2" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate.hover>Dashboard Bengkel</flux:navlist.item>
-                    <flux:navlist.item icon="chart-bar" :href="route('store.dashboard')" :current="request()->routeIs('store.dashboard')" wire:navigate.hover>Dashboard Onderdil</flux:navlist.item>
+                <flux:navlist.group :heading="__('Dashboard Utama')" class="grid">
+                    <flux:navlist.item icon="squares-2x2" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate.hover>Ringkasan</flux:navlist.item>
                 </flux:navlist.group>
 
                 <flux:navlist.group :heading="__('Master Onderdil')" class="grid">

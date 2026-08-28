@@ -15,12 +15,10 @@
     </div>
 
     <!-- LEFT PANEL: Product Catalog & Search -->
-    <div class="flex-[1.5] flex flex-col min-w-0 gap-6 h-full pb-24 lg:pb-0">
+    <div class="flex-[1.5] flex flex-col min-w-0 gap-4 h-full pb-24 lg:pb-0">
         
         <!-- Search & Scan Bar -->
-        <div class="bg-white dark:bg-zinc-900 p-6 rounded-[2.5rem] border border-zinc-200 dark:border-zinc-800 shadow-sm relative overflow-hidden group shrink-0">
-            <div class="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 bg-blue-500/5 rounded-full blur-2xl"></div>
-            
+        <div class="bg-white dark:bg-zinc-900 p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm relative overflow-hidden shrink-0">
             <form wire:submit.prevent="scanProduct" class="relative z-10 flex gap-3">
                 <div class="flex-1 relative group/input">
                     <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -29,60 +27,86 @@
                     <input 
                         wire:model.live.debounce.300ms="searchProduct" 
                         type="text" 
-                        placeholder="Scan Barcode atau Cari Produk..." 
-                        class="w-full pl-12 pr-4 py-4 bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-inner focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-sm font-medium h-14"
+                        placeholder="Scan Barcode atau Cari nama / SKU produk..." 
+                        class="w-full pl-11 pr-4 py-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-inner focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-sm font-medium"
                         autofocus
                     >
                 </div>
-                <button type="submit" class="h-14 px-6 md:px-8 rounded-2xl font-black uppercase tracking-widest bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 border-none shadow-lg text-xs md:text-sm text-white transition-transform active:scale-95 shrink-0">
-                    <span class="hidden md:inline">Cari / Scan</span>
-                    <flux:icon name="magnifying-glass" class="md:hidden w-5 h-5 text-white dark:text-zinc-900" />
+                <button type="submit" class="px-5 rounded-xl font-black uppercase tracking-widest bg-zinc-900 hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 border-none shadow-lg text-xs text-white transition-all active:scale-95 shrink-0 flex items-center gap-2">
+                    <flux:icon name="qr-code" class="w-4 h-4" />
+                    <span class="hidden md:inline">Scan</span>
                 </button>
             </form>
         </div>
 
+        <!-- Category Filter Bar -->
+        <div class="flex gap-2 overflow-x-auto pb-1 shrink-0 no-scrollbar">
+            <button wire:click="$set('filterCategory', '')" class="px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider shrink-0 transition-all {{ $filterCategory == '' ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 shadow-md' : 'bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:border-blue-400 hover:text-blue-600' }}">
+                Semua
+            </button>
+            @foreach($categories as $cat)
+                <button wire:click="$set('filterCategory', {{ $cat->id }})" class="px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider shrink-0 transition-all {{ $filterCategory == $cat->id ? 'bg-blue-600 text-white shadow-md shadow-blue-200' : 'bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:border-blue-400 hover:text-blue-600' }}">
+                    {{ $cat->name }}
+                </button>
+            @endforeach
+        </div>
+
         <!-- Product Grid Container -->
-        <div class="flex-1 overflow-y-auto pr-2 custom-scrollbar min-h-0">
-            <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 pb-12">
+        <div class="flex-1 overflow-y-auto pr-1 custom-scrollbar min-h-0">
+            <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 pb-4">
                 @forelse($products as $product)
-                    <button 
-                        wire:click="addToCart({{ $product->id }})" 
-                        class="group relative flex flex-col bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-[2rem] overflow-hidden hover:border-blue-500 hover:ring-4 hover:ring-blue-500/10 transition-all text-left shadow-sm active:scale-95 h-full"
-                    >
-                        <div class="aspect-square bg-zinc-50 dark:bg-zinc-950 relative overflow-hidden">
+                    @php $isInCart = isset($cart[$product->id]); @endphp
+                    <div class="group relative flex flex-col bg-white dark:bg-zinc-900 border rounded-2xl overflow-hidden transition-all shadow-sm {{ $isInCart ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-zinc-200 dark:border-zinc-800 hover:border-blue-400 hover:ring-2 hover:ring-blue-500/10' }}">
+                        <!-- Image Area -->
+                        <button wire:click="addToCart({{ $product->id }})" class="relative block aspect-square bg-zinc-50 dark:bg-zinc-950 overflow-hidden text-left w-full">
                             @if($product->image_path)
-                                <img src="{{ Str::startsWith($product->image_path, 'http') ? $product->image_path : Storage::url($product->image_path) }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                <img src="{{ Str::startsWith($product->image_path, 'http') ? $product->image_path : Storage::url($product->image_path) }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                             @else
-                                <div class="w-full h-full flex items-center justify-center text-zinc-200 dark:text-zinc-800">
-                                    <flux:icon name="shopping-bag" class="w-12 h-12 opacity-20" />
+                                <div class="w-full h-full flex items-center justify-center text-zinc-300 dark:text-zinc-700">
+                                    <flux:icon name="cube" class="w-10 h-10" />
                                 </div>
                             @endif
-                            
-                            <div class="absolute top-2 left-2 flex flex-col gap-1">
+
+                            <!-- Badges -->
+                            <div class="absolute top-1.5 left-1.5 flex flex-col gap-1">
                                 @if($product->stock_current <= $product->stock_min_alert)
-                                    <span class="px-2 py-0.5 bg-red-500/90 backdrop-blur-sm text-white text-[7px] font-black rounded-lg uppercase shadow-sm">Low</span>
+                                    <span class="px-1.5 py-0.5 bg-red-500 text-white text-[8px] font-black rounded uppercase">Low</span>
+                                @endif
+                                @if($isInCart)
+                                    <span class="px-1.5 py-0.5 bg-blue-600 text-white text-[8px] font-black rounded uppercase">×{{ $cart[$product->id]['qty'] }}</span>
                                 @endif
                             </div>
 
-                            <div class="absolute bottom-2 right-2 px-2.5 py-1 bg-zinc-900/90 backdrop-blur-md text-white rounded-xl shadow-lg border border-white/10 group-hover:bg-blue-600 transition-colors">
-                                <p class="text-[10px] font-black font-mono">Rp{{ number_format($product->price_selling, 0, ',', '.') }}</p>
+                            <!-- Price Tag -->
+                            <div class="absolute bottom-1.5 right-1.5 px-2 py-0.5 {{ $isInCart ? 'bg-blue-600' : 'bg-zinc-900/85 group-hover:bg-blue-600' }} backdrop-blur-sm text-white rounded-lg transition-colors">
+                                <p class="text-[9px] font-black font-mono">Rp{{ number_format($product->price_selling, 0, ',', '.') }}</p>
                             </div>
-                        </div>
+                        </button>
                         
-                        <div class="p-4 flex flex-col flex-1">
-                            <h3 class="font-bold text-[11px] text-zinc-900 dark:text-zinc-100 line-clamp-2 leading-tight min-h-[2rem] uppercase tracking-tight">
-                                {{ $product->name }}
-                            </h3>
-                            <div class="mt-auto pt-3 border-t border-zinc-50 dark:border-zinc-800 flex justify-between items-center text-[8px] font-black text-zinc-400 uppercase">
-                                <span>{{ $product->unit?->abbreviation ?? 'Pcs' }}</span>
-                                <span class="font-mono text-blue-500">Stok: {{ $product->stock_current }}</span>
+                        <!-- Info + Quick Add -->
+                        <div class="p-2.5 flex items-center gap-2">
+                            <div class="flex-1 min-w-0">
+                                <h3 class="font-bold text-[10px] text-zinc-800 dark:text-zinc-200 line-clamp-1 uppercase tracking-tight">
+                                    {{ $product->name }}
+                                </h3>
+                                <div class="flex items-center gap-1 mt-0.5">
+                                    @php $stockPct = $product->stock_min_alert > 0 ? min(100, ($product->stock_current / max(1, $product->stock_min_alert * 3)) * 100) : 100; @endphp
+                                    <div class="h-1 flex-1 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                                        <div class="h-full rounded-full transition-all {{ $product->stock_current <= $product->stock_min_alert ? 'bg-red-400' : 'bg-emerald-400' }}" style="width: {{ $stockPct }}%"></div>
+                                    </div>
+                                    <span class="text-[8px] font-mono font-black text-zinc-400 shrink-0">{{ $product->stock_current }}</span>
+                                </div>
                             </div>
+                            <button wire:click="addToCart({{ $product->id }})" class="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-blue-600 hover:text-white text-zinc-500 flex items-center justify-center font-black text-sm transition-all shrink-0 active:scale-90">
+                                +
+                            </button>
                         </div>
-                    </button>
+                    </div>
                 @empty
-                    <div class="col-span-full py-32 flex flex-col items-center justify-center text-center opacity-40">
-                         <flux:icon name="magnifying-glass" class="w-16 h-16 mb-4" />
-                         <h3 class="text-sm font-bold uppercase tracking-widest">Katalog Kosong</h3>
+                    <div class="col-span-full py-24 flex flex-col items-center justify-center text-center opacity-30">
+                         <flux:icon name="cube" class="w-14 h-14 mb-3" />
+                         <h3 class="text-xs font-bold uppercase tracking-widest">Produk tidak ditemukan</h3>
+                         <p class="text-[10px] mt-1 text-zinc-400">Coba kata kunci lain</p>
                     </div>
                 @endforelse
             </div>
@@ -182,61 +206,73 @@
         </div>
 
         <!-- Cart Items List (Independent Scroll) -->
-        <div class="flex-1 overflow-y-auto p-8 space-y-6 custom-scrollbar min-h-0">
+        <div class="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar min-h-0">
             @forelse($cart as $id => $item)
-                <div class="flex gap-5 animate-in slide-in-from-right-4 duration-300 group/cart">
-                    <div class="w-12 h-12 bg-zinc-100 dark:bg-zinc-800 rounded-xl overflow-hidden shadow-inner shrink-0 relative">
+                <div class="flex gap-3 animate-in slide-in-from-right-4 duration-300 group/cart bg-zinc-50 dark:bg-zinc-950 rounded-2xl p-3 border border-zinc-100 dark:border-zinc-800">
+                    <!-- Thumbnail -->
+                    <div class="w-11 h-11 bg-white dark:bg-zinc-900 rounded-xl overflow-hidden border border-zinc-100 dark:border-zinc-800 shrink-0 relative">
                         @if(!empty($item['image_path']))
                             <img src="{{ Str::startsWith($item['image_path'], 'http') ? $item['image_path'] : Storage::url($item['image_path']) }}" class="w-full h-full object-cover">
                         @else
                             <div class="absolute inset-0 flex items-center justify-center text-zinc-300 dark:text-zinc-600">
-                                <flux:icon name="shopping-bag" class="w-6 h-6" />
+                                <flux:icon name="cube" class="w-5 h-5" />
                             </div>
                         @endif
                     </div>
-                    <div class="flex-1 min-w-0 flex flex-col justify-center">
-                        <p class="font-black text-[13px] text-zinc-900 dark:text-zinc-100 truncate uppercase tracking-tight group-hover/cart:text-blue-600 transition-colors">{{ $item['name'] }}</p>
-                        <div class="flex items-center gap-2 mt-1">
-                            <span class="text-[10px] text-zinc-400 font-mono font-bold">@Rp{{ number_format($item['price'], 0) }}</span>
+                    <!-- Name & price -->
+                    <div class="flex-1 min-w-0">
+                        <p class="font-black text-[11px] text-zinc-900 dark:text-zinc-100 truncate uppercase tracking-tight leading-tight">{{ $item['name'] }}</p>
+                        <p class="text-[9px] text-zinc-400 font-mono mt-0.5">Rp{{ number_format($item['price'], 0) }} / item</p>
+                        <!-- Qty Control -->
+                        <div class="flex items-center gap-1 mt-2">
+                            <button wire:click="updateQty({{ $id }}, {{ $item['qty'] - 1 }})" class="w-6 h-6 rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-zinc-500 hover:bg-red-50 hover:text-red-500 hover:border-red-300 transition-all font-black text-sm">−</button>
+                            <span class="px-2 text-xs font-black font-mono text-zinc-900 dark:text-zinc-100 min-w-[1.5rem] text-center">{{ $item['qty'] }}</span>
+                            <button wire:click="updateQty({{ $id }}, {{ $item['qty'] + 1 }})" class="w-6 h-6 rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-zinc-500 hover:bg-blue-50 hover:text-blue-500 hover:border-blue-300 transition-all font-black text-sm">+</button>
                         </div>
                     </div>
-                    
-                    <div class="flex flex-col items-end gap-3 shrink-0">
-                        <div class="flex items-center bg-zinc-100 dark:bg-zinc-800 rounded-xl p-1 shadow-inner border border-zinc-200/50 dark:border-zinc-700">
-                            <button wire:click="updateQty({{ $id }}, {{ $item['qty'] - 1 }})" class="w-8 h-8 flex items-center justify-center hover:bg-white dark:hover:bg-zinc-700 rounded-lg text-zinc-500 transition-all font-black">-</button>
-                            <span class="px-3 text-xs font-black font-mono text-zinc-900 dark:text-zinc-100">{{ $item['qty'] }}</span>
-                            <button wire:click="updateQty({{ $id }}, {{ $item['qty'] + 1 }})" class="w-8 h-8 flex items-center justify-center hover:bg-white dark:hover:bg-zinc-700 rounded-lg text-zinc-500 transition-all font-black">+</button>
-                        </div>
-                        <p class="font-black text-sm font-mono text-blue-600 dark:text-blue-400">Rp{{ number_format($item['subtotal'], 0) }}</p>
+                    <!-- Subtotal + Delete -->
+                    <div class="flex flex-col items-end justify-between shrink-0">
+                        <button wire:click="updateQty({{ $id }}, 0)" class="w-5 h-5 rounded-full bg-zinc-200 dark:bg-zinc-700 flex items-center justify-center text-zinc-400 hover:bg-red-100 hover:text-red-500 transition-all text-[10px] font-black">
+                            ×
+                        </button>
+                        <p class="font-black text-xs font-mono text-blue-600 dark:text-blue-400 mt-1">Rp{{ number_format($item['subtotal'], 0) }}</p>
                     </div>
                 </div>
             @empty
-                <div class="h-full flex flex-col items-center justify-center text-zinc-400 opacity-20 py-20 text-center">
-                    <flux:icon name="shopping-cart" class="w-16 h-16 mb-4" />
-                    <p class="text-[10px] font-black uppercase tracking-[0.3em]">Daftar belanja kosong</p>
+                <div class="h-full flex flex-col items-center justify-center text-zinc-300 dark:text-zinc-700 py-16 text-center">
+                    <flux:icon name="shopping-cart" class="w-14 h-14 mb-3" />
+                    <p class="text-[10px] font-black uppercase tracking-[0.25em]">Keranjang kosong</p>
+                    <p class="text-[9px] mt-1 text-zinc-400">Klik produk untuk menambahkan</p>
                 </div>
             @endforelse
         </div>
 
         <!-- Footer Total & Checkout -->
-        <div class="p-8 bg-zinc-900 dark:bg-black text-white space-y-6 relative shrink-0">
-            <div class="absolute top-0 left-1/2 -translate-x-1/2 -mt-8 w-32 h-16 bg-blue-500/10 blur-2xl rounded-full"></div>
-            
-            <div class="flex justify-between items-center relative z-10">
-                <span class="text-xs font-black text-zinc-500 uppercase tracking-[0.2em]">Total Tagihan</span>
-                <span class="font-black text-3xl text-blue-400 font-mono tracking-tighter">
+        <div class="p-5 bg-zinc-900 dark:bg-black text-white space-y-4 relative shrink-0">
+            <div class="flex justify-between items-center">
+                <div>
+                    <p class="text-[9px] font-black text-zinc-500 uppercase tracking-widest">{{ count($cart) }} Item</p>
+                    <p class="text-[9px] font-black text-zinc-500 uppercase tracking-widest">Total Tagihan</p>
+                </div>
+                <span class="font-black text-2xl text-white font-mono tracking-tighter">
                     Rp{{ number_format($this->total, 0, ',', '.') }}
                 </span>
             </div>
             
-            <flux:button 
+            <button 
                 wire:click="openCheckout" 
-                variant="primary" 
-                class="w-full py-3 text-lg font-black uppercase tracking-widest shadow-2xl shadow-blue-500/20 dark:text-blue-100 bg-gradient-to-r from-blue-600 to-indigo-700 border-none hover:scale-[1.02] transition-all rounded-2xl" 
-                :disabled="empty($cart)"
+                class="w-full py-3.5 text-sm font-black uppercase tracking-widest shadow-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white border-none rounded-2xl transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                {{ count($cart) == 0 ? 'disabled' : '' }}
             >
+                <flux:icon name="credit-card" class="w-4 h-4" />
                 BAYAR SEKARANG
-            </flux:button>
+            </button>
+            
+            @if(count($cart) > 0)
+                <button wire:click="resetCart" wire:confirm="Reset semua item di keranjang?" class="w-full py-2 text-[10px] font-black uppercase tracking-widest text-zinc-600 hover:text-red-400 transition-colors">
+                    Kosongkan Keranjang
+                </button>
+            @endif
         </div>
     </div>
 

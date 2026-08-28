@@ -57,9 +57,6 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/print/store-receipt/{invoice}', [PrintController::class, 'storeReceipt'])->name('print.store-receipt');
 
     Route::middleware(['role:admin,staff,cashier'])->group(function () {
-        // Dashboard Toko
-        Route::get('/store/dashboard', StoreDashboard::class)->name('store.dashboard');
-
         // Master Data PRD
         Route::get('/store/category', CategoryIndex::class)->name('category.index');
         Route::get('/store/brand', BrandIndex::class)->name('brand.index');
@@ -78,6 +75,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/finance/transaction-history', TransactionHistory::class)->name('transaction-history');
 
         // Laporan PRD
+        Route::get('/laporan/penjualan/cetak', [PrintController::class, 'salesReport'])->name('print.sales-report');
         Route::get('/laporan/stok', StockReport::class)->name('report.stock');
         Route::get('/laporan/penjualan', TransactionHistory::class)->name('report.sales');
     });

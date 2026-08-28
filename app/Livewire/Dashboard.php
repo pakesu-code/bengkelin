@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\ServiceOrder;
 use App\Models\Customer;
 use App\Models\Account;
+use App\Models\TransactionItem;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Title;
 
@@ -66,6 +67,34 @@ class Dashboard extends Component
                 ->get();
         });
 
+        // Store specific metrics
+        $monthlyGrossProfit = \Illuminate\Support\Facades\Cache::remember('dashboard_monthly_profit_' . date('Y-m'), 300, function () {
+            return TransactionItem::query()
+                ->join('products', 'transaction_items.product_id', '=', 'products.id')
+                ->whereHas('transaction', function($q) {
+                    $q->where('type', 'STORE_SALE')
+                      ->whereMonth('transactions.created_at', date('m'))
+                      ->whereYear('transactions.created_at', date('Y'));
+                })
+                ->select(DB::raw('SUM(transaction_items.subtotal - (transaction_items.quantity * products.price_capital)) as profit'))
+                ->value('profit') ?? 0;
+        });
+
+        $inventoryValue = \Illuminate\Support\Facades\Cache::remember('dashboard_inventory_value', 300, function () {
+            return Product::goods()
+                ->select(DB::raw('SUM(stock_current * price_capital) as total_value'))
+                ->value('total_value') ?? 0;
+        });
+
+        $topProducts = \Illuminate\Support\Facades\Cache::remember('dashboard_top_products', 300, function () {
+            return TransactionItem::whereHas('transaction', fn($q) => $q->where('type', 'STORE_SALE'))
+                ->select('item_name', DB::raw('SUM(quantity) as total_qty'))
+                ->groupBy('item_name')
+                ->orderBy('total_qty', 'desc')
+                ->take(5)
+                ->get();
+        });
+
         return view('livewire.dashboard', [
             'cashBalance' => $cashBalance,
             'todayRevenue' => $todayRevenue,
@@ -75,6 +104,9 @@ class Dashboard extends Component
             'totalCustomers' => $totalCustomers,
             'recentOrders' => $recentOrders,
             'recentTransactions' => $recentTransactions,
+            'monthlyGrossProfit' => $monthlyGrossProfit,
+            'inventoryValue' => $inventoryValue,
+            'topProducts' => $topProducts,
         ]);
     }
 }

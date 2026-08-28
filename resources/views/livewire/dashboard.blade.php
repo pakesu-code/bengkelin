@@ -20,7 +20,7 @@
     </div>
 
     <!-- Stats Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6">
         
         <!-- Card 1: Kas & Bank -->
         <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xs p-6 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs relative overflow-hidden group transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
@@ -82,6 +82,36 @@
                 </p>
             </div>
         </div>
+
+        <!-- Card 5: Estimasi Laba Kotor (Bulan Ini) -->
+        <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xs p-6 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs relative overflow-hidden group transition-all duration-300 hover:-translate-y-1 hover:shadow-md border-b-4 border-b-green-500">
+            <div class="absolute -right-10 -bottom-10 w-40 h-40 rounded-full bg-green-500/5 dark:bg-green-500/10 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <div class="relative z-10">
+                <div class="w-12 h-12 rounded-2xl bg-green-50 dark:bg-green-950/40 flex items-center justify-center text-green-600 dark:text-green-400 mb-4 transition-all duration-300 group-hover:scale-110">
+                    <flux:icon name="chart-bar" variant="mini" />
+                </div>
+                <p class="text-[10px] font-black uppercase tracking-widest text-zinc-400">Laba Kotor Toko</p>
+                <h3 class="text-xl font-black font-mono text-green-600 dark:text-green-400 mt-1">
+                    Rp {{ number_format($monthlyGrossProfit, 0, ',', '.') }}
+                </h3>
+                <p class="text-[10px] text-zinc-400 font-bold mt-3">Bulan Ini</p>
+            </div>
+        </div>
+
+        <!-- Card 6: Nilai Inventaris -->
+        <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xs p-6 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs relative overflow-hidden group transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
+            <div class="absolute -right-10 -bottom-10 w-40 h-40 rounded-full bg-indigo-500/5 dark:bg-indigo-500/10 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <div class="relative z-10">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 flex items-center justify-center text-indigo-600 dark:text-indigo-400 mb-4 transition-all duration-300 group-hover:scale-110">
+                    <flux:icon name="banknotes" variant="mini" />
+                </div>
+                <p class="text-[10px] font-black uppercase tracking-widest text-zinc-400">Nilai Inventaris</p>
+                <h3 class="text-xl font-black font-mono text-zinc-900 dark:text-zinc-100 mt-1">
+                    Rp {{ number_format($inventoryValue, 0, ',', '.') }}
+                </h3>
+                <p class="text-[10px] text-zinc-400 font-bold mt-3">Modal Onderdil</p>
+            </div>
+        </div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -92,13 +122,14 @@
                 <flux:button href="{{ route('sales.index') }}" variant="ghost" size="xs" class="font-bold text-blue-600">Lihat Semua</flux:button>
             </div>
             
-            <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xs rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs overflow-hidden flex-1">
+            <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xs rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs overflow-hidden flex-1 mb-8">
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm text-left border-collapse">
                         <thead class="bg-zinc-50 dark:bg-zinc-800/50 border-b border-zinc-100 dark:border-zinc-800">
                             <tr>
                                 <th class="px-6 py-4 text-[10px] font-black uppercase text-zinc-400 tracking-widest">Invoice</th>
                                 <th class="px-6 py-4 text-[10px] font-black uppercase text-zinc-400 tracking-widest">Pelanggan</th>
+                                <th class="px-6 py-4 text-[10px] font-black uppercase text-zinc-400 tracking-widest">Tipe</th>
                                 <th class="px-6 py-4 text-[10px] font-black uppercase text-zinc-400 tracking-widest">Metode</th>
                                 <th class="px-6 py-4 text-[10px] font-black uppercase text-zinc-400 tracking-widest">Status</th>
                                 <th class="px-6 py-4 text-[10px] font-black uppercase text-zinc-400 tracking-widest text-right">Total</th>
@@ -112,6 +143,12 @@
                                         <div class="text-[10px] text-zinc-400 mt-0.5">{{ $trx->created_at->diffForHumans() }}</div>
                                     </td>
                                     <td class="px-6 py-4 font-bold text-zinc-900 dark:text-zinc-100">{{ $trx->customer->name ?? 'Umum' }}</td>
+                                    <td class="px-6 py-4">
+                                        <span class="px-2 py-0.5 text-[9px] font-black rounded uppercase tracking-tighter border
+                                            @if($trx->type == 'SERVICE_FEE') bg-purple-50 text-purple-700 border-purple-200
+                                            @else bg-orange-50 text-orange-700 border-orange-200 @endif
+                                        ">{{ $trx->type == 'SERVICE_FEE' ? 'JASA' : 'TOKO' }}</span>
+                                    </td>
                                     <td class="px-6 py-4 text-zinc-500 text-xs">{{ $trx->payment_method }}</td>
                                     <td class="px-6 py-4">
                                         <span class="px-2 py-0.5 text-[9px] font-black rounded uppercase tracking-tighter border
@@ -125,13 +162,48 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="p-12 text-center text-zinc-400 font-medium">
+                                    <td colspan="6" class="p-12 text-center text-zinc-400 font-medium">
                                         Belum ada penjualan.
                                     </td>
                                 </tr>
                             @endforelse
                         </tbody>
                     </table>
+                </div>
+            </div>
+
+            <div class="flex flex-col">
+                <div class="flex items-center justify-between mb-4 px-1">
+                    <flux:heading size="lg" icon="fire" class="font-black uppercase tracking-tighter text-orange-500">Top 5 Produk Terlaris</flux:heading>
+                </div>
+                
+                <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xs rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs overflow-hidden flex-1">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left border-collapse">
+                            <thead class="bg-zinc-50 dark:bg-zinc-800/50 border-b border-zinc-100 dark:border-zinc-800">
+                                <tr>
+                                    <th class="px-6 py-4 text-[10px] font-black uppercase text-zinc-400 tracking-widest">Produk</th>
+                                    <th class="px-6 py-4 text-[10px] font-black uppercase text-zinc-400 tracking-widest text-right">Terjual</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800">
+                                @forelse($topProducts as $item)
+                                    <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors">
+                                        <td class="px-6 py-4 font-bold text-zinc-900 dark:text-zinc-100">{{ $item->item_name }}</td>
+                                        <td class="px-6 py-4 text-right font-mono font-black text-orange-600 dark:text-orange-400">
+                                            {{ $item->total_qty }}
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="2" class="p-12 text-center text-zinc-400 font-medium">
+                                            Belum ada data produk terlaris.
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>

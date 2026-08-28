@@ -11,8 +11,8 @@
             </flux:subheading>
         </div>
         <div class="relative z-10 flex gap-2 w-full md:w-auto">
-            <flux:button icon="arrow-down-tray" variant="ghost" class="font-bold border border-zinc-200 dark:border-zinc-800 flex-1 md:flex-none">
-                Export Laporan
+            <flux:button href="{{ route('print.sales-report', ['search' => $search, 'filterType' => $filterType, 'dateStart' => $dateStart, 'dateEnd' => $dateEnd]) }}" target="_blank" icon="printer" variant="ghost" class="font-bold border border-zinc-200 dark:border-zinc-800 flex-1 md:flex-none">
+                Cetak Laporan
             </flux:button>
         </div>
     </div>

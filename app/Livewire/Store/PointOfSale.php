@@ -4,6 +4,7 @@ namespace App\Livewire\Store;
 
 use Livewire\Component;
 use App\Models\Product;
+use App\Models\Category;
 use App\Models\Customer;
 use App\Models\Transaction;
 use App\Models\TransactionItem;
@@ -20,6 +21,7 @@ class PointOfSale extends Component
     public $searchCustomer = '';
     public $selectedCustomerName = '';
     public $searchProduct = '';
+    public $filterCategory = '';
     public $payment_method = 'CASH';
     public $notes = '';
     public $cash_received = 0; 
@@ -178,11 +180,16 @@ class PointOfSale extends Component
             ->goods()
             ->active()
             ->where('stock_current', '>', 0)
+            ->when($this->filterCategory, fn($q) => $q->where('category_id', $this->filterCategory))
             ->where(function($q) {
                 $q->where('name', 'like', '%' . $this->searchProduct . '%')
                   ->orWhere('sku', 'like', '%' . $this->searchProduct . '%');
             })
-            ->take(12) 
+            ->take(24)
+            ->get();
+
+        $categories = Category::whereHas('products', fn($q) => $q->goods()->active()->where('stock_current', '>', 0))
+            ->orderBy('name')
             ->get();
 
         $customers = collect();
@@ -195,7 +202,8 @@ class PointOfSale extends Component
 
         return view('livewire.store.point-of-sale', [
             'products' => $products,
-            'customers' => $customers
+            'customers' => $customers,
+            'categories' => $categories,
         ]);
     }
 }

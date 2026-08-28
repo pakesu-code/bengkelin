@@ -22,22 +22,22 @@
     </button>
 
     <!-- Dropdown -->
-    <template x-teleport="body">
-        <div
-            x-show="open"
-            x-transition
-            class="
-                fixed
-                top-16 right-4 lg:left-4
-                w-80
-                bg-white dark:bg-zinc-900
-                rounded-xl shadow-2xl
-                border border-zinc-200 dark:border-zinc-800
-                z-[9999]
-                overflow-hidden
-            "
-        >
-            <div class="p-3 border-b border-zinc-100 dark:border-zinc-800 flex justify-between items-center bg-zinc-50 dark:bg-zinc-950">
+    <div
+        x-show="open"
+        x-transition
+        class="
+            absolute
+            top-full right-0 mt-2
+            w-80
+            bg-white dark:bg-zinc-900
+            rounded-xl shadow-2xl
+            border border-zinc-200 dark:border-zinc-800
+            z-[9999]
+            overflow-hidden
+        "
+        style="display: none;"
+    >
+        <div class="p-3 border-b border-zinc-100 dark:border-zinc-800 flex justify-between items-center bg-zinc-50 dark:bg-zinc-950">
                 <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Notifikasi</h3>
                 @if ($unreadCount > 0)
                     <button wire:click="markAllAsRead" class="text-xs text-blue-600 hover:underline">
@@ -67,5 +67,5 @@
                 Lihat Semua Notifikasi
             </a>
         </div>
-    </template>
+    </div>
 </div>
