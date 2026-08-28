@@ -62,50 +62,66 @@
 
             <flux:spacer />
 
+            <!-- Sidebar Bottom: Profile -->
+            <div class="px-3 pb-4 pt-2 border-t border-zinc-200/80 dark:border-zinc-800/60">
+                <flux:dropdown position="top" align="start" class="w-full">
+                    <!-- Trigger: Profile Card -->
+                    <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition-all duration-200 group">
+                        <span class="relative flex h-9 w-9 shrink-0 overflow-hidden rounded-xl shadow-sm">
+                            <span class="flex h-full w-full items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white text-sm font-black">
+                                {{ auth()->user()->initials() }}
+                            </span>
+                        </span>
+                        <div class="grid flex-1 text-start leading-tight min-w-0">
+                            <span class="truncate text-sm font-bold text-zinc-900 dark:text-zinc-100">{{ auth()->user()->name }}</span>
+                            <span class="truncate text-[11px] text-zinc-500 dark:text-zinc-400">{{ auth()->user()->email }}</span>
+                        </div>
+                        <flux:icon name="chevron-up" class="w-4 h-4 text-zinc-400 group-hover:text-zinc-600 dark:group-hover:text-zinc-300 transition-colors shrink-0" />
+                    </button>
 
-        </flux:sidebar>
-
-        <flux:header class="border-b border-zinc-200/80 dark:border-zinc-800/80 glass-effect">
-            <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
-            <flux:spacer />
-            <div class="flex items-center gap-4 mr-2">
-                <livewire:components.notification-bell />
-            </div>
-            <flux:dropdown position="bottom" align="end">
-                <flux:profile
-                    :name="auth()->user()->name"
-                    :initials="auth()->user()->initials()"
-                    icon-trailing="chevron-down"
-                />
-                <flux:menu>
-                    <flux:menu.radio.group>
-                        <div class="p-0 text-sm font-normal">
-                            <div class="flex items-center gap-2 px-1 py-1.5 text-start text-sm">
-                                <span class="relative flex h-8 w-8 shrink-0 overflow-hidden rounded-lg">
-                                    <span class="flex h-full w-full items-center justify-center rounded-lg bg-neutral-200 text-black dark:bg-neutral-700 dark:text-white">
+                    <!-- Dropdown Menu -->
+                    <flux:menu class="w-64 mb-2">
+                        {{-- User Info Header --}}
+                        <div class="px-3 py-3 border-b border-zinc-100 dark:border-zinc-800">
+                            <div class="flex items-center gap-3">
+                                <span class="relative flex h-10 w-10 shrink-0 overflow-hidden rounded-xl shadow-sm">
+                                    <span class="flex h-full w-full items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white text-sm font-black">
                                         {{ auth()->user()->initials() }}
                                     </span>
                                 </span>
-                                <div class="grid flex-1 text-start text-sm leading-tight">
-                                    <span class="truncate font-semibold">{{ auth()->user()->name }}</span>
-                                    <span class="truncate text-xs">{{ auth()->user()->email }}</span>
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate">{{ auth()->user()->name }}</p>
+                                    <p class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">{{ auth()->user()->email }}</p>
                                 </div>
                             </div>
                         </div>
-                    </flux:menu.radio.group>
-                    <flux:menu.separator />
-                    <flux:menu.radio.group>
-                        <flux:menu.item :href="route('profile.edit')" icon="cog" wire:navigate.hover>{{ __('Settings') }}</flux:menu.item>
-                    </flux:menu.radio.group>
-                    <flux:menu.separator />
-                    <form method="POST" action="{{ route('logout') }}" class="w-full">
-                        @csrf
-                        <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="w-full">
-                            {{ __('Log Out') }}
+
+                        <flux:menu.item :href="route('profile.edit')" icon="user-circle" wire:navigate.hover>
+                            Profil Saya
                         </flux:menu.item>
-                    </form>
-                </flux:menu>
-            </flux:dropdown>
+                        
+                        <flux:menu.item :href="route('profile.edit')" icon="cog-6-tooth" wire:navigate.hover>
+                            Pengaturan
+                        </flux:menu.item>
+
+                        <flux:menu.separator />
+
+                        <form method="POST" action="{{ route('logout') }}" class="w-full">
+                            @csrf
+                            <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="w-full text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20">
+                                Keluar
+                            </flux:menu.item>
+                        </form>
+                    </flux:menu>
+                </flux:dropdown>
+            </div>
+        </flux:sidebar>
+
+        <!-- Mobile Header Only -->
+        <flux:header class="lg:hidden border-b border-zinc-200/80 dark:border-zinc-800/80 glass-effect flex items-center justify-between">
+            <flux:sidebar.toggle icon="bars-2" inset="left" />
+            <div class="font-black tracking-widest text-zinc-800 dark:text-zinc-200 uppercase text-sm">BengkelKu</div>
+            <livewire:components.notification-bell />
         </flux:header>
 
         {{ $slot }}

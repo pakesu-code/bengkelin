@@ -1,4 +1,4 @@
-<div class="relative" x-data="{ open: false }" @click.outside="open = false" wire:poll.30s="checkNotifications" {{-- Listener untuk Notifikasi Pop-up Sistem --}} x-on:trigger-system-notification.window="window.showSystemNotification($event.detail[0].title, $event.detail[0].body, $event.detail[0].url)" {{-- Listener untuk Badge Ikon Aplikasi (PWA) --}} x-on:update-app-badge.window="
+<div class="relative" x-data="{ open: false }" @click.outside="open = false" wire:poll.60s="checkNotifications" {{-- Listener untuk Notifikasi Pop-up Sistem --}} x-on:trigger-system-notification.window="window.showSystemNotification($event.detail[0].title, $event.detail[0].body, $event.detail[0].url)" {{-- Listener untuk Badge Ikon Aplikasi (PWA) --}} x-on:update-app-badge.window="
         if ('setAppBadge' in navigator) {
             if ($event.detail.count > 0) {
                 navigator.setAppBadge($event.detail.count);
@@ -68,4 +68,3 @@
             </a>
         </div>
     </div>
-</div>

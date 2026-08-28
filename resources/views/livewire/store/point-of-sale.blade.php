@@ -1,6 +1,6 @@
 <div x-data="{ mobileCartOpen: false }" 
      x-on:open-print-window.window="window.open($event.detail.url, '_blank', 'width=450,height=600')"
-     class="flex flex-col lg:flex-row gap-6 animate-in fade-in duration-500 h-auto lg:h-[calc(100vh-8rem)] overflow-hidden p-1 relative">
+     class="flex flex-col lg:flex-row gap-6 animate-in fade-in duration-500 h-[calc(100vh-6rem)] lg:h-[calc(100vh-5.5rem)] overflow-hidden relative">
     
     <!-- BACKDROP MOBILE (Sembunyi di Desktop) -->
     <div x-show="mobileCartOpen" 
@@ -18,8 +18,8 @@
     <div class="flex-[1.5] flex flex-col min-w-0 gap-4 h-full pb-24 lg:pb-0">
         
         <!-- Search & Scan Bar -->
-        <div class="bg-white dark:bg-zinc-900 p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm relative overflow-hidden shrink-0">
-            <form wire:submit.prevent="scanProduct" class="relative z-10 flex gap-3">
+        <div class="relative shrink-0 z-10">
+            <form wire:submit.prevent="scanProduct" class="flex gap-2">
                 <div class="flex-1 relative group/input">
                     <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                         <flux:icon name="magnifying-glass" class="w-5 h-5 text-zinc-400 group-focus-within/input:text-blue-500 transition-colors" />
@@ -28,13 +28,18 @@
                         wire:model.live.debounce.300ms="searchProduct" 
                         type="text" 
                         placeholder="Scan Barcode atau Cari nama / SKU produk..." 
-                        class="w-full pl-11 pr-4 py-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-inner focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-sm font-medium"
+                        class="w-full pl-12 pr-10 py-4 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-sm font-medium h-14"
                         autofocus
                     >
+                    @if($searchProduct)
+                        <button type="button" wire:click="$set('searchProduct', '')" class="absolute inset-y-0 right-0 pr-4 flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors">
+                            <flux:icon name="x-mark" variant="mini" class="w-5 h-5" />
+                        </button>
+                    @endif
                 </div>
-                <button type="submit" class="px-5 rounded-xl font-black uppercase tracking-widest bg-zinc-900 hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 border-none shadow-lg text-xs text-white transition-all active:scale-95 shrink-0 flex items-center gap-2">
-                    <flux:icon name="qr-code" class="w-4 h-4" />
-                    <span class="hidden md:inline">Scan</span>
+                <button type="submit" class="h-14 px-6 lg:px-8 rounded-2xl font-black uppercase tracking-widest bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 border-none shadow-md text-xs text-white transition-all active:scale-95 shrink-0 flex items-center justify-center gap-2">
+                    <flux:icon name="qr-code" class="w-5 h-5" />
+                    <span class="hidden sm:inline">Scan</span>
                 </button>
             </form>
         </div>
@@ -52,13 +57,22 @@
         </div>
 
         <!-- Product Grid Container -->
-        <div class="flex-1 overflow-y-auto pr-1 custom-scrollbar min-h-0">
+        <div class="flex-1 overflow-y-auto pr-1 custom-scrollbar min-h-0 relative">
+            
+            <!-- Loading Overlay / Skeleton -->
+            <div wire:loading wire:target="searchProduct, filterCategory" class="absolute inset-0 bg-white/60 dark:bg-zinc-950/60 backdrop-blur-sm z-20 flex items-center justify-center rounded-2xl">
+                <div class="flex flex-col items-center gap-3">
+                    <flux:icon name="arrow-path" class="w-8 h-8 text-blue-600 animate-spin" />
+                    <span class="text-xs font-bold uppercase tracking-widest text-zinc-500">Memuat Data...</span>
+                </div>
+            </div>
+
             <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 pb-4">
                 @forelse($products as $product)
                     @php $isInCart = isset($cart[$product->id]); @endphp
                     <div class="group relative flex flex-col bg-white dark:bg-zinc-900 border rounded-2xl overflow-hidden transition-all shadow-sm {{ $isInCart ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-zinc-200 dark:border-zinc-800 hover:border-blue-400 hover:ring-2 hover:ring-blue-500/10' }}">
                         <!-- Image Area -->
-                        <button wire:click="addToCart({{ $product->id }})" class="relative block aspect-square bg-zinc-50 dark:bg-zinc-950 overflow-hidden text-left w-full">
+                        <button wire:click="addToCart({{ $product->id }})" wire:loading.attr="disabled" class="relative block aspect-square bg-zinc-50 dark:bg-zinc-950 overflow-hidden text-left w-full disabled:opacity-70 disabled:cursor-wait">
                             @if($product->image_path)
                                 <img src="{{ Str::startsWith($product->image_path, 'http') ? $product->image_path : Storage::url($product->image_path) }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                             @else
@@ -97,7 +111,7 @@
                                     <span class="text-[8px] font-mono font-black text-zinc-400 shrink-0">{{ $product->stock_current }}</span>
                                 </div>
                             </div>
-                            <button wire:click="addToCart({{ $product->id }})" class="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-blue-600 hover:text-white text-zinc-500 flex items-center justify-center font-black text-sm transition-all shrink-0 active:scale-90">
+                            <button wire:click="addToCart({{ $product->id }})" wire:loading.attr="disabled" class="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-blue-600 hover:text-white text-zinc-500 flex items-center justify-center font-black text-sm transition-all shrink-0 active:scale-90 disabled:opacity-50 disabled:cursor-wait">
                                 +
                             </button>
                         </div>
@@ -126,7 +140,7 @@
                     @endif
                 </div>
                 <div class="text-left leading-none">
-                    <p class="text-[9px] font-black uppercase text-orange-100 tracking-widest">Kitchen Queue</p>
+                    <p class="text-[9px] font-black uppercase text-orange-100 tracking-widest">Keranjang Kasir</p>
                     <p class="text-sm font-black uppercase dark:text-orange-100">Lihat Pesanan</p>
                 </div>
             </div>
@@ -261,10 +275,12 @@
             
             <button 
                 wire:click="openCheckout" 
-                class="w-full py-3.5 text-sm font-black uppercase tracking-widest shadow-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white border-none rounded-2xl transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                wire:loading.attr="disabled"
+                wire:target="openCheckout"
+                class="w-full h-14 text-base font-black uppercase tracking-widest shadow-2xl shadow-blue-500/20 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white border-none rounded-2xl transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-3"
                 {{ count($cart) == 0 ? 'disabled' : '' }}
             >
-                <flux:icon name="credit-card" class="w-4 h-4" />
+                <flux:icon name="credit-card" class="w-5 h-5" />
                 BAYAR SEKARANG
             </button>
             
@@ -319,12 +335,15 @@
                 <flux:button wire:click="$set('showCheckoutModal', false)" variant="ghost" class="flex-1 font-bold py-2 rounded-2xl uppercase tracking-widest text-xs">Kembali</flux:button>
                 <flux:button 
                     wire:click="processCheckout" 
+                    wire:loading.attr="disabled"
+                    wire:target="processCheckout"
                     variant="primary" 
-                    class="flex-[2] py-2 text-sm font-black uppercase tracking-widest shadow-xl shadow-blue-500/20 bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 border-none transition-all rounded-2xl" 
+                    class="flex-[2] py-2 text-sm font-black uppercase tracking-widest shadow-xl shadow-blue-500/20 bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 border-none transition-all rounded-2xl disabled:opacity-50 disabled:cursor-wait" 
                     icon="check-badge"
                     :disabled="$payment_method === 'CASH' && $cash_received < $this->total"
                 >
-                    KONFIRMASI LUNAS
+                    <span wire:loading.remove wire:target="processCheckout">KONFIRMASI LUNAS</span>
+                    <span wire:loading wire:target="processCheckout">MEMPROSES...</span>
                 </flux:button>
             </div>
         </div>

@@ -33,7 +33,16 @@
     </div>
 
     <!-- Table Section -->
-    <div class="bg-white dark:bg-zinc-900 rounded-[2rem] border border-zinc-200 dark:border-zinc-800 overflow-hidden shadow-sm">
+    <div class="bg-white dark:bg-zinc-900 rounded-[2rem] border border-zinc-200 dark:border-zinc-800 overflow-hidden shadow-sm relative">
+        
+        <!-- Loading Overlay -->
+        <div wire:loading wire:target="search, gotoPage, next, previous" class="absolute inset-0 bg-white/60 dark:bg-zinc-950/60 backdrop-blur-sm z-20 flex items-center justify-center">
+            <div class="flex flex-col items-center gap-3">
+                <flux:icon name="arrow-path" class="w-8 h-8 text-blue-600 animate-spin" />
+                <span class="text-xs font-bold uppercase tracking-widest text-zinc-500">Memuat Data...</span>
+            </div>
+        </div>
+
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm text-zinc-500 dark:text-zinc-400">
                 <thead class="bg-zinc-50 dark:bg-zinc-800/50 text-[10px] uppercase font-black text-zinc-500 tracking-widest border-b border-zinc-100 dark:border-zinc-800">
@@ -200,8 +209,9 @@
                     <flux:modal.close>
                         <flux:button variant="ghost" class="flex-1 font-bold py-2 rounded-2xl uppercase text-xs w-full">Batal</flux:button>
                     </flux:modal.close>
-                    <flux:button type="submit" variant="primary" class="flex-[2] py-2 font-black uppercase tracking-widest shadow-xl shadow-blue-500/20 bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 border-none transition-all" icon="check-badge">
-                        Simpan Data Produk
+                    <flux:button type="submit" wire:loading.attr="disabled" wire:target="save" variant="primary" class="flex-[2] py-2 font-black uppercase tracking-widest shadow-xl shadow-blue-500/20 bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 border-none transition-all disabled:opacity-50 disabled:cursor-wait" icon="check-badge">
+                        <span wire:loading.remove wire:target="save">Simpan Data Produk</span>
+                        <span wire:loading wire:target="save">Menyimpan...</span>
                     </flux:button>
                 </div>
             </form>

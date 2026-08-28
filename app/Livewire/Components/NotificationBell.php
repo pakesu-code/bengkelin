@@ -4,6 +4,7 @@ namespace App\Livewire\Components;
 
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 
 class NotificationBell extends Component
 {
@@ -11,9 +12,9 @@ class NotificationBell extends Component
 
     public function mount()
     {
-        // Simpan ID notifikasi terakhir saat pertama kali load agar tidak muncul pop-up lama
         if (Auth::check()) {
-            $latest = Auth::user()->notifications()->latest()->first();
+            $userId = Auth::id();
+            $latest = Auth::user()->notifications()->latest()->select('id')->first();
             $this->lastNotificationId = $latest ? $latest->id : null;
             $this->updateBadgeCount();
         }
@@ -27,28 +28,31 @@ class NotificationBell extends Component
         if (!Auth::check()) return;
 
         $user = Auth::user();
-        $latest = $user->notifications()->latest()->first();
+        // Hanya ambil kolom yang diperlukan untuk perbandingan
+        $latest = $user->notifications()->latest()->select('id', 'read_at', 'data')->first();
 
         // 1. Cek Notifikasi Baru untuk Pop-up Sistem
         if ($latest && $latest->id !== $this->lastNotificationId) {
             if (!$latest->read_at) {
                 $this->dispatch('trigger-system-notification', [
                     'title' => $latest->data['title'] ?? 'Notifikasi Baru',
-                    'body' => $latest->data['message'] ?? 'Anda memiliki notifikasi baru.',
-                    'url' => $latest->data['link'] ?? '#'
+                    'body'  => $latest->data['message'] ?? 'Anda memiliki notifikasi baru.',
+                    'url'   => $latest->data['link'] ?? '#'
                 ]);
             }
             $this->lastNotificationId = $latest->id;
         }
 
-        // 2. Update Badge Counter Ikon PWA
+        // 2. Update Badge Counter
+        Cache::forget('notif_unread_' . Auth::id());
         $this->updateBadgeCount();
     }
 
     public function updateBadgeCount()
     {
-        $count = Auth::user()->unreadNotifications()->count();
-        // Kirim event ke browser untuk update badge ikon (App Badging API)
+        $count = Cache::remember('notif_unread_' . Auth::id(), 60, function () {
+            return Auth::user()->unreadNotifications()->count();
+        });
         $this->dispatch('update-app-badge', count: $count);
     }
 
@@ -57,6 +61,7 @@ class NotificationBell extends Component
         $notification = Auth::user()->notifications()->find($notificationId);
         if ($notification) {
             $notification->markAsRead();
+            Cache::forget('notif_unread_' . Auth::id());
             $this->updateBadgeCount();
 
             if (isset($notification->data['link'])) {
@@ -68,17 +73,21 @@ class NotificationBell extends Component
     public function markAllAsRead()
     {
         Auth::user()->unreadNotifications->markAsRead();
+        Cache::forget('notif_unread_' . Auth::id());
         $this->updateBadgeCount();
     }
 
     public function render()
     {
+        // 1 query: ambil 5 notifikasi sekaligus, reuse untuk unread count juga
         $notifications = Auth::user()->notifications()->latest()->take(5)->get();
-        $unreadCount = Auth::user()->unreadNotifications()->count();
+        $unreadCount   = Cache::remember('notif_unread_' . Auth::id(), 60, function () {
+            return Auth::user()->unreadNotifications()->count();
+        });
 
         return view('livewire.components.notification-bell', [
             'notifications' => $notifications,
-            'unreadCount' => $unreadCount
+            'unreadCount'   => $unreadCount,
         ]);
     }
 }
