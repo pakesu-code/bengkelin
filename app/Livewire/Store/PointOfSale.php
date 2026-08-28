@@ -188,9 +188,7 @@ class PointOfSale extends Component
             ->take(24)
             ->get();
 
-        $categories = Category::whereHas('products', fn($q) => $q->goods()->active()->where('stock_current', '>', 0))
-            ->orderBy('name')
-            ->get();
+        $categories = Category::active()->orderBy('name')->get();
 
         $customers = collect();
         if (strlen($this->searchCustomer) > 0) {
