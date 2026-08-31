@@ -73,8 +73,8 @@ class ServiceOrderCreate extends Component
         $this->searchResults = Product::where('type', 'GOODS')
             ->where('is_active', true)
             ->where(function ($q) {
-                $q->where('name', 'like', "%{$this->searchProduct}%")
-                  ->orWhere('sku', 'like', "%{$this->searchProduct}%");
+                $q->where('name', 'ilike', "%{$this->searchProduct}%")
+                  ->orWhere('sku', 'ilike', "%{$this->searchProduct}%");
             })
             ->limit(10)
             ->get();

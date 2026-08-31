@@ -85,6 +85,7 @@
                     <flux:heading size="lg" class="font-bold">Item & Jasa</flux:heading>
                     @if(in_array($serviceOrder->status, ['PENDING', 'IN_PROGRESS']))
                     <flux:button wire:click="$set('showAddItemModal', true)" icon="plus" size="sm" variant="primary">Tambah</flux:button>
+                    <flux:button type="button" wire:click="$set('showPartModal', true)" icon="plus" size="sm" variant="primary">Tambah Item</flux:button>
                     @endif
                 </div>
 
@@ -181,6 +182,48 @@
             <flux:input wire:model="itemQuantity" label="Jumlah" type="number" min="1" required />
             <div class="flex justify-end gap-2">
                 <flux:button type="button" wire:click="$set('showAddItemModal', false)" variant="ghost">Batal</flux:button>
+                <flux:button type="submit" variant="primary">Tambah</flux:button>
+            </div>
+        </form>
+    </flux:modal>
+
+    <flux:modal wire:model.live="showServiceModal">
+        <form wire:submit="addService" class="space-y-4">
+            <flux:heading size="lg">Tambah Jasa</flux:heading>
+            <flux:input wire:model="serviceName" label="Nama Jasa" required />
+            <flux:input wire:model="serviceDescription" label="Deskripsi" />
+            <flux:input wire:model="servicePrice" label="Harga" type="number" required />
+            <div class="flex justify-end gap-2">
+                <flux:button type="button" wire:click="$set('showServiceModal', false)" variant="ghost">Batal</flux:button>
+                <flux:button type="submit" variant="primary">Tambah</flux:button>
+            </div>
+        </form>
+    </flux:modal>
+    
+    <flux:modal wire:model.live="showPartModal">
+        <form wire:submit="addPart" class="space-y-4">
+            <flux:heading size="lg">Tambah Item/Part</flux:heading>
+            <flux:input wire:model="partSearch" placeholder="Cari item..." icon="magnifying-glass" wire:change="searchParts" />
+            @if(count($searchedParts) > 0)
+            <div class="max-h-48 overflow-y-auto space-y-2">
+                @foreach($searchedParts as $part)
+                <button type="button" wire:click="selectPart({{ $part->id }})" class="w-full text-left p-3 bg-zinc-50 dark:bg-zinc-800/50 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                    <p class="font-bold text-sm">{{ $part->name }}</p>
+                    <p class="text-xs text-zinc-500">Rp {{ number_format($part->price_selling, 0, ',', '.') }} | Stok: {{ $part->stock_current }}</p>
+                </button>
+                @endforeach
+            </div>
+            @endif
+            <div class="grid grid-cols-2 gap-4">
+                <flux:input wire:model="selectedPartName" label="Item" readonly />
+                <flux:input wire:model="selectedPartPrice" label="Harga" readonly />
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <flux:input wire:model="partQuantity" label="Jumlah" type="number" min="1" />
+                <flux:input wire:model="partDiscount" label="Diskon (%)" type="number" min="0" max="100" />
+            </div>
+            <div class="flex justify-end gap-2">
+                <flux:button type="button" wire:click="$set('showPartModal', false)" variant="ghost">Batal</flux:button>
                 <flux:button type="submit" variant="primary">Tambah</flux:button>
             </div>
         </form>

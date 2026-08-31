@@ -60,10 +60,10 @@ class ServiceDashboard extends Component
         $topServiceCustomers = Transaction::where('type', 'SERVICE_FEE')
             ->whereMonth('created_at', date('m'))
             ->whereYear('created_at', date('Y'))
-            ->whereNotNull('member_id')
+            ->whereNotNull('customer_id')
             ->with('member.user')
-            ->select('member_id', DB::raw('SUM(final_amount) as total_spent'))
-            ->groupBy('member_id')
+            ->select('customer_id', DB::raw('SUM(final_amount) as total_spent'))
+            ->groupBy('customer_id')
             ->orderBy('total_spent', 'desc')
             ->take(5)
             ->get();

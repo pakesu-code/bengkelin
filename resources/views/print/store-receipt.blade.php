@@ -67,8 +67,8 @@
         <div class="header text-center">
             <h1 class="uppercase">Bengkel Onderdil</h1>
             <p>Sparepart & Service Motor/Mobil</p>
-            <p>Jl. Bengkel No. 88, Jakarta</p>
-            <p>Telp: 021-8888-9999</p>
+            <p>Jl. Basin Klaten</p>
+            <p>Telp: 081-8888-9999</p>
         </div>
 
         <div class="dashed-line"></div>
@@ -142,8 +142,7 @@
             <p>*** TERIMA KASIH ***</p>
             <p>Barang yang sudah dibeli</p>
             <p>tidak dapat ditukar/dikembalikan.</p>
-            <p style="margin-top: 10px; font-weight: bold;">Sisa Hasil Usaha (SHU)</p>
-            <p>Milik Kita Bersama</p>
+            
             <p style="margin-top: 15px; opacity: 0.3; font-size: 7px;">Hash ID: {{ strtoupper(md5($transaction->invoice_code)) }}</p>
         </div>
     </div>

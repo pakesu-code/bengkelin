@@ -29,7 +29,8 @@ class ServiceTransaction extends Component
      */
     public function save()
     {
-        $this->validate([
+        try {
+            $this->validate([
             'service_id' => 'required|exists:products,id',
             'executor_id' => 'required|exists:users,id',
             'payment_method' => 'required|in:CASH,QRIS,DEBT',
@@ -82,6 +83,17 @@ class ServiceTransaction extends Component
         // Reset form setelah penyimpanan berhasil
         $this->reset(['service_id', 'customer_id', 'searchCustomer', 'selectedCustomerName', 'notes', 'payment_method']);
         $this->dispatch('notify', message: 'Transaksi jasa & bagi hasil staf berhasil disimpan!');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+        // Jika error karena validasi form tidak lolos
+        throw $e; 
+        } catch (\Exception $e) {
+        // Jika error karena database atau coding (Sistem akan menangkapnya di sini)
+        $this->dispatch('notify', message: 'Error: ' . $e->getMessage());
+        
+        // Catat detail error lengkap ke file laravel.log
+        \Log::error('Titik Error Save: ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
+        }
+
     }
 
     public function selectCustomer($id, $name)

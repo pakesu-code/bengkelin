@@ -7,6 +7,10 @@ use App\Livewire\Settings\Appearance;
 use App\Livewire\Settings\Password;
 use App\Livewire\Settings\Profile;
 use App\Livewire\Settings\TwoFactor;
+use App\Livewire\Services\ServiceIndex;
+use App\Livewire\Services\ServiceTransaction;
+use App\Livewire\Services\ServiceDashboard;
+use App\Livewire\Services\CommissionReport;
 use App\Livewire\Store\BrandIndex;
 use App\Livewire\Store\CategoryIndex;
 use App\Livewire\Store\InventoryLogIndex;
@@ -18,6 +22,11 @@ use App\Livewire\Store\StoreDashboard;
 use App\Livewire\Store\StockReport;
 use App\Livewire\Store\UnitIndex;
 use App\Livewire\Store\WarehouseIndex;
+use App\Livewire\Bengkel\ServiceOrderCreate;
+use App\Livewire\Bengkel\ServiceOrderIndex;
+use App\Livewire\Bengkel\ServiceOrderShow;
+use App\Livewire\Bengkel\CustomerIndex;
+use App\Livewire\Bengkel\VehicleIndex;
 use App\Livewire\Notifications\Index as NotificationIndex;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
@@ -73,6 +82,19 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/store/point-of-sale', PointOfSale::class)->name('store.pos');
         Route::get('/store/sales', TransactionHistory::class)->name('sales.index');
         Route::get('/finance/transaction-history', TransactionHistory::class)->name('transaction-history');
+
+        // Bengkel PRD
+        Route::get('/bengkel/service-orders', ServiceOrderIndex::class)->name('bengkel.service-orders');
+        Route::get('/bengkel/customer-index', CustomerIndex::class)->name('bengkel.customer-index');
+        Route::get('/bengkel/vehicle-index', VehicleIndex::class)->name('bengkel.vehicle-index');
+        Route::get('/bengkel/service-order-create', ServiceOrderCreate::class)->name('bengkel.service-order-create');
+        Route::get('/bengkel/service-order-show/{id}', ServiceOrderShow::class)->name('bengkel.service-order-show');
+
+        //Jasa PRD
+        Route::get('/service/transaction', ServiceTransaction::class)->name('service.transaction');
+        Route::get('/service/', ServiceIndex::class)->name('service.index');
+        Route::get('/service/dashboard', ServiceDashboard::class)->name('service.dashboard');
+        Route::get('/service/commission-report', CommissionReport::class)->name('service.commission-report');
 
         // Laporan PRD
         Route::get('/laporan/penjualan/cetak', [PrintController::class, 'salesReport'])->name('print.sales-report');

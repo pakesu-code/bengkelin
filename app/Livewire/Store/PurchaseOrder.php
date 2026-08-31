@@ -101,8 +101,8 @@ class PurchaseOrder extends Component
             $searchResults = Product::with('unit')->goods()
                 ->active()
                 ->where(function($q) {
-                    $q->where('name', 'like', '%'.$this->searchProduct.'%')
-                      ->orWhere('sku', 'like', '%'.$this->searchProduct.'%');
+                    $q->where('name', 'ilike', '%'.$this->searchProduct.'%')
+                      ->orWhere('sku', 'ilike', '%'.$this->searchProduct.'%');
                 })
                 ->take(5)
                 ->get();

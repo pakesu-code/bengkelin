@@ -46,6 +46,15 @@
                 <flux:navlist.group :heading="__('Penjualan Bengkel')" class="grid">
                     <flux:navlist.item icon="computer-desktop" :href="route('store.pos')" :current="request()->routeIs('store.pos')" wire:navigate.hover>Kasir Bengkel (POS)</flux:navlist.item>
                     <flux:navlist.item icon="arrows-right-left" :href="route('sales.index')" :current="request()->routeIs('sales.index')" wire:navigate.hover>Daftar Penjualan Onderdil</flux:navlist.item>
+                    <flux:navlist.item icon="wrench-screwdriver" :href="route('bengkel.service-orders')" :current="request()->routeIs('bengkel.service-orders')" wire:navigate.hover>Servis Order</flux:navlist.item>
+                    <flux:navlist.item icon="user-plus" :href="route('bengkel.customer-index')" :current="request()->routeIs('bengkel.customer-index')" wire:navigate.hover>Customer</flux:navlist.item>
+                    <flux:navlist.item icon="truck" :href="route('bengkel.vehicle-index')" :current="request()->routeIs('bengkel.vehicle-index')" wire:navigate.hover>Kendaraan</flux:navlist.item>
+                </flux:navlist.group>
+                
+                <flux:navlist.group :heading="__('Jasa')" class="grid">
+                    <flux:navlist.item icon="wrench-screwdriver" :href="route('service.index')" :current="request()->routeIs('service.index')" wire:navigate.hover>Servis</flux:navlist.item>
+                    <flux:navlist.item icon="clipboard-document-list" :href="route('service.transaction')" :current="request()->routeIs('service.transaction')" wire:navigate.hover>Servis Order</flux:navlist.item>
+                    <flux:navlist.item icon="wrench" :href="route('service.dashboard')" :current="request()->routeIs('service.dashboard')" wire:navigate.hover>Dashboard</flux:navlist.item>
                 </flux:navlist.group>
 
                 <flux:navlist.group :heading="__('Laporan Bengkel')" class="grid">
