@@ -116,8 +116,8 @@ class StockOpname extends Component
             ->with(['category:id,name', 'unit:id,name,abbreviation'])
             ->select(['id', 'name', 'sku', 'stock_current', 'stock_min_alert', 'category_id', 'unit_id', 'type', 'is_active'])
             ->where(function($q) {
-                $q->where('name', 'like', '%' . $this->search . '%')
-                  ->orWhere('sku', 'like', '%' . $this->search . '%');
+                $q->where('name', 'ilike', '%' . $this->search . '%')
+                  ->orWhere('sku', 'ilike', '%' . $this->search . '%');
             })
             ->orderBy('name')
             ->paginate(10);

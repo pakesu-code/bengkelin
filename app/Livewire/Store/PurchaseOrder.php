@@ -54,6 +54,8 @@ class PurchaseOrder extends Component
             $totalCost = $this->quantity * $this->purchase_price;
             $stockBefore = $product->stock_current;
             $stockAfter = $stockBefore + $this->quantity;
+            $priceBefore = $product->price_capital*$stockBefore;
+            $priceAfter = (int) ceil(($priceBefore+$totalCost)/$stockAfter);
 
             // 1. Buat Transaksi Akuntansi (Unified Ledger)
             // Tipe: STORE_PURCHASE memicu Jurnal: (D) Persediaan 103.01 | (K) Kas/Bank
@@ -84,7 +86,7 @@ class PurchaseOrder extends Component
             // 3. Update Master Produk (Stok & HPP Baru)
             $product->update([
                 'stock_current' => $stockAfter,
-                'price_capital' => $this->purchase_price, // Update HPP Master jika berubah
+                'price_capital' => $priceAfter, //diganti harga average $this->purchase_price, // Update HPP Master jika berubah
                 'supplier_id' => $this->supplier_id ?: $product->supplier_id,
             ]);
         });

@@ -9,6 +9,7 @@ use App\Models\Customer;
 use App\Models\Transaction;
 use App\Models\TransactionItem;
 use App\Models\InventoryLog;
+use App\Models\CashierShift;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Title;
@@ -44,6 +45,20 @@ class PointOfSale extends Component
         $this->customer_id = $id;
         $this->selectedCustomerName = $name;
         $this->searchCustomer = '';
+
+        /*if ($customer) {
+        foreach ($this->cart as $productId => $item) {
+            $product = Product::find($productId);
+            if ($product) {
+                // Jika reseller gunakan price_reseller, jika tidak gunakan price_selling
+                $activePrice = ($customer->customer_type === 'reseller') 
+                    ? (float) $product->price_reseller 
+                    : (float) $product->price_selling;
+
+                $this->cart[$productId]['price'] = $activePrice;
+                $this->cart[$productId]['subtotal'] = $this->cart[$productId]['qty'] * $activePrice;
+            }
+        }*/
     }
 
     public function scanProduct()
@@ -69,6 +84,17 @@ class PointOfSale extends Component
             $this->dispatch('notify', message: 'Stok habis!', type: 'error');
             return;
         }
+        // Tentukan harga default (retail/umum)
+        $activePrice = (float) $product->price_selling; 
+
+        // Cek apakah ada customer yang dipilih, lalu cari datanya di database
+        if ($this->customer_id) {
+        $customer = Customer::find($this->customer_id);
+        if ($customer && $customer->customer_type === 'reseller') {
+            $activePrice = (float) $product->price_reseller; // Ganti ke harga reseller
+        }
+        }
+
 
         if (isset($this->cart[$productId])) {
             if ($this->cart[$productId]['qty'] + 1 > $product->stock_current) {
@@ -76,14 +102,14 @@ class PointOfSale extends Component
                 return;
             }
             $this->cart[$productId]['qty']++;
-            $this->cart[$productId]['subtotal'] = $this->cart[$productId]['qty'] * $this->cart[$productId]['price'];
+            $this->cart[$productId]['subtotal'] = $this->cart[$productId]['qty'] * $activePrice; //$this->cart[$productId]['price'];
         } else {
             $this->cart[$productId] = [
                 'id' => $product->id,
                 'name' => $product->name,
-                'price' => (float)$product->price_selling,
+                'price' => $activePrice,//(float)$product->price_selling,
                 'qty' => 1,
-                'subtotal' => (float)$product->price_selling,
+                'subtotal' => $activePrice,//(float)$product->price_selling,
                 'max_stock' => $product->stock_current,
                 'image_path' => $product->image_path
             ];
@@ -107,6 +133,11 @@ class PointOfSale extends Component
 
     public function openCheckout()
     {
+        if (!CashierShift::getActiveShift(Auth::id())) {
+            $this->dispatch('notify', message: 'Transaksi POS Ditolak: Anda belum membuka shift kasir! Silakan buka kas shift terlebih dahulu.', type: 'error');
+            return;
+        }
+
         if (empty($this->cart)) {
             $this->dispatch('notify', message: 'Keranjang masih kosong!', type: 'error');
             return;
@@ -116,6 +147,11 @@ class PointOfSale extends Component
 
     public function processCheckout()
     {
+        if (!CashierShift::getActiveShift(Auth::id())) {
+            $this->dispatch('notify', message: 'Transaksi POS Ditolak: Anda belum membuka shift kasir! Silakan buka kas shift terlebih dahulu.', type: 'error');
+            return;
+        }
+
         $rules = [
             'payment_method' => 'required|in:CASH,TRANSFER,DEBT,QRIS',
             'customer_id' => 'required_if:payment_method,DEBT',
@@ -182,8 +218,8 @@ class PointOfSale extends Component
             ->where('stock_current', '>', 0)
             ->when($this->filterCategory, fn($q) => $q->where('category_id', $this->filterCategory))
             ->where(function($q) {
-                $q->where('name', 'like', '%' . $this->searchProduct . '%')
-                  ->orWhere('sku', 'like', '%' . $this->searchProduct . '%');
+                $q->where('name', 'ilike', '%' . $this->searchProduct . '%')
+                  ->orWhere('sku', 'ilike', '%' . $this->searchProduct . '%');
             })
             ->take(24)
             ->get();
@@ -192,8 +228,8 @@ class PointOfSale extends Component
 
         $customers = collect();
         if (strlen($this->searchCustomer) > 0) {
-            $customers = Customer::where('name', 'like', '%' . $this->searchCustomer . '%')
-                ->orWhere('phone', 'like', '%' . $this->searchCustomer . '%')
+            $customers = Customer::where('name', 'ilike', '%' . $this->searchCustomer . '%')
+                ->orWhere('phone', 'ilike', '%' . $this->searchCustomer . '%')
                 ->take(10)
                 ->get();
         }

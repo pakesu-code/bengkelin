@@ -52,6 +52,22 @@ class FinancialReport extends Component
         }
     }
 
+    /**
+     * Helper Hitung Saldo Net per Akun yang Sudah Memperhitungkan Contra Account
+     */
+    private function getCategoryNetBalance($acc, $isPeriod = false)
+    {
+        $bal = $this->getAccountBalance($acc->id, $isPeriod);
+
+        $standardNormalBalance = match($acc->type) {
+            'ASSET', 'EXPENSE' => 'DEBIT',
+            'LIABILITY', 'EQUITY', 'REVENUE' => 'CREDIT',
+            default => 'DEBIT',
+        };
+
+        return ($acc->normal_balance === $standardNormalBalance) ? $bal : -$bal;
+    }
+
     public function render()
     {
         $reportData = [];
@@ -62,7 +78,7 @@ class FinancialReport extends Component
             $revenues = Account::where('type', 'REVENUE')->orderBy('code')->get();
             $totalRevenue = 0;
             foreach ($revenues as $acc) {
-                $bal = $this->getAccountBalance($acc->id, true); // true = Periode
+                $bal = $this->getCategoryNetBalance($acc, true); // true = Periode
                 $acc->current_balance = $bal;
                 $totalRevenue += $bal;
             }
@@ -70,7 +86,7 @@ class FinancialReport extends Component
             $expenses = Account::where('type', 'EXPENSE')->orderBy('code')->get();
             $totalExpense = 0;
             foreach ($expenses as $acc) {
-                $bal = $this->getAccountBalance($acc->id, true); // true = Periode
+                $bal = $this->getCategoryNetBalance($acc, true); // true = Periode
                 $acc->current_balance = $bal;
                 $totalExpense += $bal;
             }
@@ -92,7 +108,7 @@ class FinancialReport extends Component
             $assets = Account::where('type', 'ASSET')->orderBy('code')->get();
             $totalAsset = 0;
             foreach ($assets as $acc) {
-                $bal = $this->getAccountBalance($acc->id, false); // false = Kumulatif
+                $bal = $this->getCategoryNetBalance($acc, false); // false = Kumulatif
                 $acc->current_balance = $bal;
                 $totalAsset += $bal;
             }
@@ -100,7 +116,7 @@ class FinancialReport extends Component
             $liabilities = Account::where('type', 'LIABILITY')->orderBy('code')->get();
             $totalLiability = 0;
             foreach ($liabilities as $acc) {
-                $bal = $this->getAccountBalance($acc->id, false);
+                $bal = $this->getCategoryNetBalance($acc, false);
                 $acc->current_balance = $bal;
                 $totalLiability += $bal;
             }
@@ -108,15 +124,15 @@ class FinancialReport extends Component
             $equities = Account::where('type', 'EQUITY')->orderBy('code')->get();
             $totalEquity = 0;
             foreach ($equities as $acc) {
-                $bal = $this->getAccountBalance($acc->id, false);
+                $bal = $this->getCategoryNetBalance($acc, false);
                 $acc->current_balance = $bal;
                 $totalEquity += $bal;
             }
 
             // Hitung SHU Akumulatif (Semua Waktu) agar Neraca Balance
             // Kita gunakan false (kumulatif) juga untuk Revenue & Expense di sini
-            $revSum = Account::where('type', 'REVENUE')->get()->sum(fn($a) => $this->getAccountBalance($a->id, false));
-            $expSum = Account::where('type', 'EXPENSE')->get()->sum(fn($a) => $this->getAccountBalance($a->id, false));
+            $revSum = Account::where('type', 'REVENUE')->get()->sum(fn($a) => $this->getCategoryNetBalance($a, false));
+            $expSum = Account::where('type', 'EXPENSE')->get()->sum(fn($a) => $this->getCategoryNetBalance($a, false));
             $shuCurrent = $revSum - $expSum;
             
             $totalEquity += $shuCurrent;

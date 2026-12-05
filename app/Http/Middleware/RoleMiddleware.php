@@ -12,6 +12,8 @@ class RoleMiddleware
     {
         $user = $request->user();
 
+        //dd('Middleware Jalan!', 'Role User: ' . $user->role, 'Daftar Role Rute: ', $roles);
+
         if (!$user || !in_array($user->role, $roles)) {
             abort(403, 'Unauthorized');
         }

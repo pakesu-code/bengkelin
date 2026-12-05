@@ -111,7 +111,7 @@
                             <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition group print:break-inside-avoid">
                                 <td class="px-6 py-5 whitespace-nowrap">
                                     <div class="font-bold text-zinc-900 dark:text-zinc-100 print:text-[10px]">{{ $entry->entry_date->translatedFormat('d/m/Y') }}</div>
-                                    <div class="text-[10px] text-zinc-400 mt-1 font-medium group-hover:text-blue-500 transition-colors uppercase">{{ $entry->entry_date->translatedFormat('H:i') }} WIB</div>
+                                    <div class="text-[10px] text-zinc-400 mt-1 font-medium group-hover:text-blue-500 transition-colors uppercase">{{ $entry->created_at->translatedFormat('H:i') }} WIB</div>
                                 </td>
                                 <td class="px-6 py-5 max-w-md">
                                     <div class="text-xs font-black text-zinc-800 dark:text-zinc-200 uppercase tracking-tight group-hover:text-zinc-900 dark:group-hover:text-white transition-colors">

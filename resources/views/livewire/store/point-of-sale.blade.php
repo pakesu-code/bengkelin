@@ -17,6 +17,18 @@
     <!-- LEFT PANEL: Product Catalog & Search -->
     <div class="flex-[1.5] flex flex-col min-w-0 gap-4 h-full pb-24 lg:pb-0">
         
+        @if(!\App\Models\CashierShift::getActiveShift(auth()->id()))
+            <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 font-bold text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-2">
+                    <flux:icon name="exclamation-triangle" class="w-5 h-5 text-amber-500 shrink-0" />
+                    <span>Perhatian: <strong>Shift Kasir belum dibuka</strong>. Anda harus membuka shift sebelum dapat bertransaksi.</span>
+                </div>
+                <a href="{{ route('store.cashier-shift') }}" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] uppercase tracking-wider shrink-0">
+                    Buka Kas Shift
+                </a>
+            </div>
+        @endif
+        
         <!-- Search & Scan Bar -->
         <div class="relative shrink-0 z-10">
             <form wire:submit.prevent="scanProduct" class="flex gap-2">

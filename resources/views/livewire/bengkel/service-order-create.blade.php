@@ -65,7 +65,7 @@
             <flux:textarea wire:model="notes" label="Catatan" placeholder="Catatan tambahan..." />
         </div>
 
-        <div class="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-6 space-y-4">
+        <div class="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-6 space-y-6">
             <div class="flex items-center justify-between">
                 <flux:heading size="lg" class="font-bold">Item & Jasa</flux:heading>
                 <div class="flex gap-2">
@@ -74,36 +74,63 @@
                 </div>
             </div>
 
+            <!-- TABEL ITEM ONDERDIL -->
             <div class="space-y-3">
+                <h4 class="text-xs font-black uppercase tracking-wider text-zinc-400">Daftar Item / Sparepart</h4>
                 @forelse($items as $index => $item)
                 <div class="flex items-center gap-4 p-4 bg-zinc-50 dark:bg-zinc-800/50 rounded-2xl">
                     <div class="flex-1">
-                        <p class="font-bold">{{ $item['name'] ?? $item['item_name'] ?? 'Item' }}</p>
-                        <p class="text-sm text-zinc-500">Rp {{ number_format($item['price'] ?? 0, 0, ',', '.') }} x {{ $item['quantity'] ?? 1 }}</p>
+                        <p class="font-bold text-zinc-800 dark:text-zinc-200">{{ $item['name'] ?? $item['item_name'] ?? 'Item' }}</p>
+                        <p class="text-xs text-zinc-500">Rp {{ number_format($item['price'] ?? 0, 0, ',', '.') }} x {{ $item['quantity'] ?? 1 }}</p>
                     </div>
                     <div class="text-right">
-                        <p class="font-bold">Rp {{ number_format(($item['price'] ?? 0) * ($item['quantity'] ?? 1), 0, ',', '.') }}</p>
+                        <p class="font-bold text-zinc-900 dark:text-zinc-100">Rp {{ number_format(($item['price'] ?? 0) * ($item['quantity'] ?? 1), 0, ',', '.') }}</p>
                     </div>
                     <flux:button type="button" wire:click="removeItem({{ $index }})" icon="trash" size="xs" variant="ghost" class="text-red-500" />
                 </div>
                 @empty
-                <p class="text-center text-zinc-400 py-8">Belum ada item atau jasa ditambahkan.</p>
+                <p class="text-sm text-zinc-400 py-2 italic">Belum ada item/sparepart ditambahkan.</p>
                 @endforelse
             </div>
 
-            @if(count($items) > 0)
-            <div class="border-t border-zinc-200 dark:border-zinc-700 pt-4">
-                <div class="flex justify-between items-center">
-                    <span class="text-zinc-500">Subtotal</span>
-                    <span class="font-bold">Rp {{ number_format($subtotal, 0, ',', '.') }}</span>
+            <!-- TABEL JASA SERVICE -->
+            <div class="space-y-3 pt-4 border-t border-zinc-100 dark:border-zinc-800">
+                <h4 class="text-xs font-black uppercase tracking-wider text-zinc-400">Daftar Jasa Service</h4>
+                @forelse($services as $index => $svc)
+                <div class="flex items-center gap-4 p-4 bg-blue-50/50 dark:bg-blue-900/10 rounded-2xl border border-blue-100/50 dark:border-blue-900/20">
+                    <div class="flex-1">
+                        <p class="font-bold text-blue-900 dark:text-blue-200">{{ $svc['service_name'] ?? 'Jasa' }}</p>
+                        @if(!empty($svc['description']))
+                        <p class="text-xs text-zinc-500">{{ $svc['description'] }}</p>
+                        @endif
+                    </div>
+                    <div class="text-right">
+                        <p class="font-bold text-blue-600 dark:text-blue-400">Rp {{ number_format($svc['cost'] ?? 0, 0, ',', '.') }}</p>
+                    </div>
+                    <flux:button type="button" wire:click="removeService({{ $index }})" icon="trash" size="xs" variant="ghost" class="text-red-500" />
                 </div>
-                <div class="flex justify-between items-center">
+                @empty
+                <p class="text-sm text-zinc-400 py-2 italic">Belum ada jasa service ditambahkan.</p>
+                @endforelse
+            </div>
+
+            @if(count($items) > 0 || count($services) > 0)
+            <div class="border-t border-zinc-200 dark:border-zinc-700 pt-4 space-y-2">
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-zinc-500">Subtotal Item (Parts)</span>
+                    <span class="font-bold">Rp {{ number_format($partsTotal ?? 0, 0, ',', '.') }}</span>
+                </div>
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-zinc-500">Subtotal Jasa</span>
+                    <span class="font-bold">Rp {{ number_format($servicesTotal ?? 0, 0, ',', '.') }}</span>
+                </div>
+                <div class="flex justify-between items-center text-sm">
                     <span class="text-zinc-500">Diskon ({{ $discount }}%)</span>
                     <span class="font-bold text-red-500">- Rp {{ number_format($discountAmount, 0, ',', '.') }}</span>
                 </div>
                 <div class="flex justify-between items-center text-lg mt-2 pt-2 border-t border-zinc-200 dark:border-zinc-700">
-                    <span class="font-bold">Total</span>
-                    <span class="font-black">Rp {{ number_format($total, 0, ',', '.') }}</span>
+                    <span class="font-bold">Total Final</span>
+                    <span class="font-black text-emerald-600 dark:text-emerald-400">Rp {{ number_format($total, 0, ',', '.') }}</span>
                 </div>
             </div>
             @endif
@@ -118,7 +145,7 @@
     <flux:modal wire:model.live="showPartModal">
         <form wire:submit="addPart" class="space-y-4">
             <flux:heading size="lg">Tambah Item/Part</flux:heading>
-            <flux:input wire:model="partSearch" placeholder="Cari item..." icon="magnifying-glass" wire:change="searchParts" />
+            <flux:input wire:model.live.debounce.300ms="partSearch" placeholder="Cari item..." icon="magnifying-glass" />
             @if(count($searchedParts) > 0)
             <div class="max-h-48 overflow-y-auto space-y-2">
                 @foreach($searchedParts as $part)
@@ -147,9 +174,9 @@
     <flux:modal wire:model.live="showServiceModal">
         <form wire:submit="addService" class="space-y-4">
             <flux:heading size="lg">Tambah Jasa</flux:heading>
-            <flux:input wire:model="serviceName" label="Nama Jasa" required />
-            <flux:input wire:model="serviceDescription" label="Deskripsi" />
-            <flux:input wire:model="servicePrice" label="Harga" type="number" required />
+            <flux:input wire:model="serviceName" label="Nama Jasa" placeholder="misal: Ganti Oli & Tune Up" required />
+            <flux:input wire:model="serviceDescription" label="Deskripsi" placeholder="Keterangan pekerjaan..." />
+            <flux:input wire:model="servicePrice" label="Harga (Biaya Jasa)" type="number" required />
             <div class="flex justify-end gap-2">
                 <flux:button type="button" wire:click="$set('showServiceModal', false)" variant="ghost">Batal</flux:button>
                 <flux:button type="submit" variant="primary">Tambah</flux:button>

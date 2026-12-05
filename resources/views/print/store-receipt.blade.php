@@ -65,10 +65,10 @@
     <div class="receipt-container">
         <!-- HEADER -->
         <div class="header text-center">
-            <h1 class="uppercase">Bengkel Onderdil</h1>
-            <p>Sparepart & Service Motor/Mobil</p>
-            <p>Jl. Basin Klaten</p>
-            <p>Telp: 081-8888-9999</p>
+            <h1 class="uppercase">{{ config('bengkel.name', 'Bengkel Onderdil') }}</h1>
+            <p>{{ config('bengkel.tagline', 'Sparepart & Service Motor/Mobil') }}</p>
+            <p>{{ config('bengkel.address', 'Jl. Basin Klaten') }}</p>
+            <p>Telp: {{ config('bengkel.phone', '081-8888-9999') }}</p>
         </div>
 
         <div class="dashed-line"></div>
@@ -85,8 +85,23 @@
             </tr>
             @if($transaction->customer ?? $transaction->member)
             <tr>
-                <td colspan="2" class="font-bold uppercase italic" style="padding-top: 5px;">Pelanggan: {{ ($transaction->customer ?? $transaction->member)->name }}</td>
+                <td colspan="2" class="font-bold uppercase italic" style="padding-top: 3px;">Pelanggan: {{ ($transaction->customer ?? $transaction->member)->name }}</td>
             </tr>
+            @endif
+            @if(isset($serviceOrder) && $serviceOrder)
+            <tr>
+                <td colspan="2" style="padding-top: 3px;">Order: {{ $serviceOrder->invoice_code }}</td>
+            </tr>
+            @if($serviceOrder->vehicle)
+            <tr>
+                <td colspan="2" class="font-bold uppercase" style="padding-top: 3px;">Kendaraan: {{ $serviceOrder->vehicle->plate_number }} ({{ $serviceOrder->vehicle->brand }} {{ $serviceOrder->vehicle->type }})</td>
+            </tr>
+            @endif
+            @if($serviceOrder->technician)
+            <tr>
+                <td colspan="2" style="padding-top: 3px;">Teknisi: {{ $serviceOrder->technician->name }}</td>
+            </tr>
+            @endif
             @endif
         </table>
 

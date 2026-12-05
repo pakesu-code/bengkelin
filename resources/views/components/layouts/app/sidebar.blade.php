@@ -28,6 +28,7 @@
                     <flux:navlist.item icon="squares-2x2" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate.hover>Ringkasan</flux:navlist.item>
                 </flux:navlist.group>
 
+                @if(auth()->user()->hasAnyRole(['admin', 'staff', 'technician']))
                 <flux:navlist.group :heading="__('Master Onderdil')" class="grid">
                     <flux:navlist.item icon="cube" :href="route('product.index')" :current="request()->routeIs('product.index')" wire:navigate.hover>Data Onderdil</flux:navlist.item>
                     <flux:navlist.item icon="tag" :href="route('category.index')" :current="request()->routeIs('category.index')" wire:navigate.hover>Kategori Onderdil</flux:navlist.item>
@@ -42,31 +43,57 @@
                     <flux:navlist.item icon="list-bullet" :href="route('inventory-log')" :current="request()->routeIs('inventory-log')" wire:navigate.hover>Riwayat Stok Onderdil</flux:navlist.item>
                     <flux:navlist.item icon="adjustments-horizontal" :href="route('store.stock-opname')" :current="request()->routeIs('store.stock-opname')" wire:navigate.hover>Penyesuaian Stok Bengkel</flux:navlist.item>
                 </flux:navlist.group>
+                @endif
 
                 <flux:navlist.group :heading="__('Penjualan Bengkel')" class="grid">
-                    <flux:navlist.item icon="computer-desktop" :href="route('store.pos')" :current="request()->routeIs('store.pos')" wire:navigate.hover>Kasir Bengkel (POS)</flux:navlist.item>
-                    <flux:navlist.item icon="arrows-right-left" :href="route('sales.index')" :current="request()->routeIs('sales.index')" wire:navigate.hover>Daftar Penjualan Onderdil</flux:navlist.item>
+                    @if(auth()->user()->hasAnyRole(['admin', 'cashier']))
+                        <flux:navlist.item icon="calculator" :href="route('store.cashier-shift')" :current="request()->routeIs('store.cashier-shift')" wire:navigate.hover>Rekonsiliasi & Shift Kasir</flux:navlist.item>
+                        <flux:navlist.item icon="computer-desktop" :href="route('store.pos')" :current="request()->routeIs('store.pos')" wire:navigate.hover>Kasir Bengkel (POS)</flux:navlist.item>
+                        <flux:navlist.item icon="arrows-right-left" :href="route('sales.index')" :current="request()->routeIs('sales.index')" wire:navigate.hover>Riwayat Transaksi</flux:navlist.item>
+                    @endif
                     <flux:navlist.item icon="wrench-screwdriver" :href="route('bengkel.service-orders')" :current="request()->routeIs('bengkel.service-orders')" wire:navigate.hover>Servis Order</flux:navlist.item>
                     <flux:navlist.item icon="user-plus" :href="route('bengkel.customer-index')" :current="request()->routeIs('bengkel.customer-index')" wire:navigate.hover>Customer</flux:navlist.item>
                     <flux:navlist.item icon="truck" :href="route('bengkel.vehicle-index')" :current="request()->routeIs('bengkel.vehicle-index')" wire:navigate.hover>Kendaraan</flux:navlist.item>
+                    @if(auth()->user()->hasAnyRole(['admin', 'cashier']))
+                        <flux:navlist.item icon="truck" :href="route('store.return')" :current="request()->routeIs('store.return')" wire:navigate.hover>Return Barang</flux:navlist.item>
+                        <flux:navlist.item icon="arrows-right-left" :href="route('store.internaltransfer')" :current="request()->routeIs('store.internaltransfer', 'accounting.transfer')" wire:navigate.hover>Transfer Kas & Bank</flux:navlist.item>
+                    @endif
                 </flux:navlist.group>
                 
+                @if(auth()->user()->hasAnyRole(['admin', 'staff', 'technician', 'cashier']))
                 <flux:navlist.group :heading="__('Jasa')" class="grid">
                     <flux:navlist.item icon="wrench-screwdriver" :href="route('service.index')" :current="request()->routeIs('service.index')" wire:navigate.hover>Servis</flux:navlist.item>
-                    <flux:navlist.item icon="clipboard-document-list" :href="route('service.transaction')" :current="request()->routeIs('service.transaction')" wire:navigate.hover>Servis Order</flux:navlist.item>
+                    <flux:navlist.item icon="clipboard-document-list" :href="route('services.service-transaction')" :current="request()->routeIs('services.service-transaction')" wire:navigate.hover>Servis Order</flux:navlist.item>
                     <flux:navlist.item icon="wrench" :href="route('service.dashboard')" :current="request()->routeIs('service.dashboard')" wire:navigate.hover>Dashboard</flux:navlist.item>
                 </flux:navlist.group>
+                @endif
 
-                <flux:navlist.group :heading="__('Laporan Bengkel')" class="grid">
-                    <flux:navlist.item icon="presentation-chart-line" :href="route('report.sales')" :current="request()->routeIs('report.sales')" wire:navigate.hover>Laporan Penjualan Onderdil</flux:navlist.item>
-                    <flux:navlist.item icon="clipboard-document-list" :href="route('report.stock')" :current="request()->routeIs('report.stock')" wire:navigate.hover>Laporan Stok Onderdil</flux:navlist.item>
-                    <flux:navlist.item icon="book-open" :href="route('inventory-log')" :current="request()->routeIs('inventory-log')" wire:navigate.hover>Kartu Stok Onderdil</flux:navlist.item>
-                    <flux:navlist.item icon="exclamation-triangle" :href="route('report.stock') . '?filterStatus=low'" :current="false" wire:navigate.hover>Onderdil Stok Minimum</flux:navlist.item>
+                <flux:navlist.group :heading="__('Laporan & Keuangan')" class="grid">
+                    @if(auth()->user()->hasAnyRole(['admin', 'cashier']))
+                        <flux:navlist.item icon="arrow-trending-up" :href="route('accounting.revenue-manager')" :current="request()->routeIs('accounting.revenue-manager')" wire:navigate.hover>Pendapatan Operasional</flux:navlist.item>
+                        <flux:navlist.item icon="banknotes" :href="route('accounting.expense-manager')" :current="request()->routeIs('accounting.expense-manager', 'accounting.expense-category')" wire:navigate.hover>Biaya Operasional</flux:navlist.item>
+                    @endif
+                    @if(auth()->user()->hasRole('admin'))
+                        <flux:navlist.item icon="presentation-chart-line" :href="route('accounting.coa-index')" :current="request()->routeIs('accounting.coa-index')" wire:navigate.hover>Daftar COA</flux:navlist.item>
+                        <flux:navlist.item icon="presentation-chart-line" :href="route('accounting.general-ledger')" :current="request()->routeIs('accounting.general-ledger')" wire:navigate.hover>Buku Besar</flux:navlist.item>
+                        <flux:navlist.item icon="presentation-chart-line" :href="route('accounting.payroll')" :current="request()->routeIs('accounting.payroll')" wire:navigate.hover>Gaji & Pegawai</flux:navlist.item>
+                        <flux:navlist.item icon="presentation-chart-line" :href="route('accounting.financial-report')" :current="request()->routeIs('accounting.financial-report')" wire:navigate.hover>Laporan Keuangan</flux:navlist.item>
+                        <flux:navlist.item icon="presentation-chart-line" :href="route('accounting.saldo-awal')" :current="request()->routeIs('accounting.saldo-awal')" wire:navigate.hover>Saldo Awal</flux:navlist.item>
+                        <flux:navlist.item icon="presentation-chart-line" :href="route('accounting.closing')" :current="request()->routeIs('accounting.closing')" wire:navigate.hover>Close Periode</flux:navlist.item>
+                    @endif
+                    @if(auth()->user()->hasAnyRole(['admin', 'staff', 'technician']))
+                        <flux:navlist.item icon="presentation-chart-line" :href="route('report.sales')" :current="request()->routeIs('report.sales')" wire:navigate.hover>Laporan Penjualan Onderdil</flux:navlist.item>
+                        <flux:navlist.item icon="clipboard-document-list" :href="route('report.stock')" :current="request()->routeIs('report.stock')" wire:navigate.hover>Laporan Stok Onderdil</flux:navlist.item>
+                        <flux:navlist.item icon="book-open" :href="route('inventory-log')" :current="request()->routeIs('inventory-log')" wire:navigate.hover>Kartu Stok Onderdil</flux:navlist.item>
+                        <flux:navlist.item icon="exclamation-triangle" :href="route('report.stock') . '?filterStatus=low'" :current="false" wire:navigate.hover>Onderdil Stok Minimum</flux:navlist.item>
+                    @endif
                 </flux:navlist.group>
 
+                @if(auth()->user()->hasRole('admin'))
                 <flux:navlist.group :heading="__('Pengaturan Bengkel')" class="grid">
                     <flux:navlist.item icon="cog" :href="route('profile.edit')" :current="request()->routeIs('profile.edit')" wire:navigate.hover>Profil Bengkel</flux:navlist.item>
                 </flux:navlist.group>
+                @endif
             </flux:navlist>
 
             <flux:spacer />

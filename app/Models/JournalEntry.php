@@ -9,6 +9,8 @@ class JournalEntry extends Model
 {
     use HasFactory;
 
+    protected $with = ['account'];
+
     protected $fillable = [
         'transaction_id',
         'account_id',

@@ -12,7 +12,7 @@
         <div class="relative z-10 flex flex-col sm:flex-row p-1.5 bg-zinc-100 dark:bg-zinc-800 rounded-2xl border border-zinc-200 dark:border-zinc-700 shadow-inner">
             <button wire:click="$set('reportType', 'INCOME_STATEMENT')" 
                 class="px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-wide transition-all {{ $reportType == 'INCOME_STATEMENT' ? 'bg-white dark:bg-zinc-700 shadow-sm text-blue-600 dark:text-blue-400 ring-1 ring-zinc-200 dark:ring-zinc-600' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300' }}">
-                Laba Rugi (SHU)
+                Laba Rugi 
             </button>
             <button wire:click="$set('reportType', 'BALANCE_SHEET')" 
                 class="px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-wide transition-all {{ $reportType == 'BALANCE_SHEET' ? 'bg-white dark:bg-zinc-700 shadow-sm text-blue-600 dark:text-blue-400 ring-1 ring-zinc-200 dark:ring-zinc-600' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300' }}">
@@ -43,10 +43,10 @@
 
             <!-- Document Header -->
             <div class="text-center mb-16 border-b-4 border-zinc-900 dark:border-zinc-100 pb-12 relative z-10">
-                <h1 class="text-3xl font-black text-zinc-900 dark:text-zinc-100 tracking-tighter uppercase leading-none">Bengkel Onderdil</h1>
+                <h1 class="text-3xl font-black text-zinc-900 dark:text-zinc-100 tracking-tighter uppercase leading-none">Bengkel Jaya</h1>
                 <div class="h-1 w-24 bg-blue-600 mx-auto mt-4 rounded-full"></div>
                 <h2 class="text-xl font-black text-blue-600 dark:text-blue-400 uppercase tracking-[0.3em] mt-6">
-                    {{ $reportType == 'INCOME_STATEMENT' ? 'Laporan Sisa Hasil Usaha' : 'Laporan Posisi Keuangan' }}
+                    {{ $reportType == 'INCOME_STATEMENT' ? 'Laporan Laba Rugi' : 'NERACA' }}
                 </h2>
                 <p class="text-[11px] text-zinc-400 mt-3 font-mono uppercase tracking-widest font-bold">
                     @if($reportType == 'INCOME_STATEMENT')
@@ -116,7 +116,7 @@
                     <div class="mt-16 p-4 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 rounded-[2.5rem] flex flex-col md:flex-row justify-between items-center shadow-2xl relative overflow-hidden group">
                         <div class="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                         <div class="relative z-10 text-center md:text-left mb-4 md:mb-0">
-                            <span class="text-[10px] font-black uppercase tracking-[0.3em] text-zinc-400 dark:text-zinc-500">Sisa Hasil Usaha (Bersih)</span>
+                            <span class="text-[10px] font-black uppercase tracking-[0.3em] text-zinc-400 dark:text-zinc-500">Laba Rugi (Bersih)</span>
                             <p class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mt-1">Laba bersih setelah dikurangi HPP & Beban Operasional</p>
                         </div>
                         <div class="relative z-10 text-center md:text-right">
@@ -196,7 +196,7 @@
                                 
                                 <!-- SHU Component -->
                                 <div class="flex justify-between items-center bg-blue-50 dark:bg-blue-900/20 p-4 rounded-2xl border border-blue-100 dark:border-blue-800 shadow-inner">
-                                    <span class="text-xs font-black text-blue-700 dark:text-blue-400 uppercase tracking-tighter leading-none">SHU Kumulatif Berjalan</span>
+                                    <span class="text-xs font-black text-blue-700 dark:text-blue-400 uppercase tracking-tighter leading-none">Laba Rugi Kumulatif Berjalan</span>
                                     <span class="font-mono font-black text-blue-700 dark:text-blue-400 text-sm">Rp {{ number_format($data['shu_current'], 0, ',', '.') }}</span>
                                 </div>
                             </div>

@@ -19,6 +19,7 @@
                     <th class="px-6 py-4 text-[10px] font-black uppercase text-zinc-400 tracking-widest">Nama</th>
                     <th class="px-6 py-4 text-[10px] font-black uppercase text-zinc-400 tracking-widest">Telepon</th>
                     <th class="px-6 py-4 text-[10px] font-black uppercase text-zinc-400 tracking-widest">Email</th>
+                    <th class="px-6 py-4 text-[10px] font-black uppercase text-zinc-400 tracking-widest">Type</th>
                     <th class="px-6 py-4 text-[10px] font-black uppercase text-zinc-400 tracking-widest text-right">Aksi</th>
                 </tr>
             </thead>
@@ -28,6 +29,7 @@
                     <td class="px-6 py-4 font-bold">{{ $customer->name }}</td>
                     <td class="px-6 py-4 text-zinc-500">{{ $customer->phone ?? '-' }}</td>
                     <td class="px-6 py-4 text-zinc-500">{{ $customer->email ?? '-' }}</td>
+                    <td class="px-6 py-4 text-zinc-500">{{ $customer->customer_type ?? '-' }}</td>
                     <td class="px-6 py-4 text-right space-x-2">
                         <flux:button wire:click="edit({{ $customer->id }})" size="xs" variant="ghost">Edit</flux:button>
                         <flux:button wire:click="delete({{ $customer->id }})" size="xs" variant="ghost" class="text-red-500" wire:confirm="Yakin hapus?">Hapus</flux:button>
@@ -48,6 +50,10 @@
             <flux:input wire:model="name" label="Nama Lengkap" required />
             <flux:input wire:model="phone" label="Telepon" />
             <flux:input wire:model="email" label="Email" type="email" />
+            <flux:select wire:model="customerType" label="Tipe Pelanggan">
+            <flux:select.option value="retail" :selected="$customerType === 'retail'">Retail (Umum)</flux:select.option>
+            <flux:select.option value="reseller" :selected="$customerType === 'reseller'">Reseller (Grosir)</flux:select.option>
+            </flux:select>
             <flux:textarea wire:model="address" label="Alamat" />
             <div class="flex justify-end gap-2">
                 <flux:button wire:click="resetForm" variant="ghost">Batal</flux:button>

@@ -68,7 +68,7 @@ class OpeningBalanceManager extends Component
     {
         // Hanya ambil akun tipe ASSET (Kas/Bank)
         $accounts = Account::where('type', 'ASSET')
-            ->where('code', 'like', '101.%')
+            ->where('code', 'like', '10%')
             ->orderBy('code')
             ->get();
 

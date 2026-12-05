@@ -1,0 +1,1 @@
+<img src="/icons/192x192.png" alt="Logo"><?php /**PATH C:\Users\Admin 3\Herd\bengkel\resources\views/components/app-logo-icon.blade.php ENDPATH**/ ?>

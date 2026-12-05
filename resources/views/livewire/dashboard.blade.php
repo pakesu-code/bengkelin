@@ -236,6 +236,14 @@
                         <h4 class="font-black text-zinc-900 dark:text-zinc-100 text-[11px] uppercase tracking-wide">POS Kasir</h4>
                     </a>
 
+                    
+                    <a href="{{ route('services.service-transaction') }}" class="flex flex-col items-center gap-3 p-4 bg-white/90 dark:bg-zinc-900/90 border border-zinc-200/80 dark:border-zinc-800 rounded-3xl hover:-translate-y-1 hover:shadow-lg hover:border-purple-500 hover:ring-4 hover:ring-purple-50 dark:hover:ring-purple-950/30 transition-all duration-300 group shadow-sm text-center">
+                        <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 text-purple-600 rounded-2xl flex items-center justify-center group-hover:bg-purple-600 group-hover:text-white transition-all group-hover:scale-110">
+                            <flux:icon name="funnel" />
+                        </div>
+                        <h4 class="font-black text-zinc-900 dark:text-zinc-100 text-[11px] uppercase tracking-wide">POS Jasa</h4>
+                    </a>
+                    
                     <a href="{{ route('store.purchase-order') }}" class="flex flex-col items-center gap-3 p-4 bg-white/90 dark:bg-zinc-900/90 border border-zinc-200/80 dark:border-zinc-800 rounded-3xl hover:-translate-y-1 hover:shadow-lg hover:border-blue-500 hover:ring-4 hover:ring-blue-50 dark:hover:ring-blue-950/30 transition-all duration-300 group shadow-sm text-center">
                         <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-2xl flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-all group-hover:scale-110">
                             <flux:icon name="arrow-down-on-square" />
@@ -256,6 +264,7 @@
                         </div>
                         <h4 class="font-black text-zinc-900 dark:text-zinc-100 text-[11px] uppercase tracking-wide">Kartu Stok</h4>
                     </a>
+                    
                 </div>
             </div>
 

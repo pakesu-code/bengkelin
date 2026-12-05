@@ -116,6 +116,10 @@
             <flux:input wire:model="name" label="Nama Lengkap" required />
             <flux:input wire:model="phone" label="Telepon" />
             <flux:input wire:model="email" label="Email" type="email" />
+            <flux:select wire:model="customerType" label="Tipe Pelanggan">
+                <flux:select.option value="retail">Retail (Umum)</flux:select.option>
+                <flux:select.option value="reseller">Reseller (Grosir)</flux:select.option>
+            </flux:select>
             <flux:textarea wire:model="address" label="Alamat" />
             <div class="flex justify-end gap-2">
                 <flux:button wire:click="$set('showEditModal', false)" variant="ghost">Batal</flux:button>

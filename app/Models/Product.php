@@ -28,6 +28,7 @@ class Product extends Model
         'depreciation_rate', // Tarif penyusutan tahunan (%)
         'last_depreciation_date',
         'price_selling',
+        'price_reseller',
         'commission_fee',
         'stock_current',
         'stock_min_alert',
@@ -42,6 +43,7 @@ class Product extends Model
         'depreciation_rate' => 'decimal:2',
         'last_depreciation_date' => 'date',
         'price_selling' => 'decimal:2',
+        'price_reseller' => 'decimal:2',
         'stock_current' => 'integer',
         'stock_min_alert' => 'integer',
         'stock_max' => 'integer',
@@ -90,7 +92,7 @@ class Product extends Model
     {
         return $this->image_path 
             ? Storage::url($this->image_path) 
-            : 'https://via.placeholder.com/150?text=No+Image';
+            : 'https://placeholder.co/150?text=No+Image';
     }
 
     public function getAccumulatedDepreciationAttribute()

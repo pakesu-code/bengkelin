@@ -10,7 +10,7 @@ class Customer extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'phone', 'email', 'address', 'is_active'];
+    protected $fillable = ['name', 'phone', 'email', 'address', 'is_active','customer_type'];
 
     protected $casts = ['is_active' => 'boolean'];
 

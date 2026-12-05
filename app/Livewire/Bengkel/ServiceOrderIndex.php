@@ -18,8 +18,8 @@ class ServiceOrderIndex extends Component
     public function render()
     {
         $orders = ServiceOrder::with(['customer', 'vehicle', 'technician'])
-            ->when($this->search, fn($q) => $q->where('invoice_code', 'like', "%{$this->search}%")
-                ->orWhereHas('customer', fn($cq) => $cq->where('name', 'like', "%{$this->search}%"))
+            ->when($this->search, fn($q) => $q->where('invoice_code', 'ilike', "%{$this->search}%")
+                ->orWhereHas('customer', fn($cq) => $cq->where('name', 'ilike', "%{$this->search}%"))
             )
             ->when($this->statusFilter, fn($q) => $q->where('status', $this->statusFilter))
             ->latest()

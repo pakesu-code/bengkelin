@@ -18,9 +18,46 @@ class PrintController extends Controller
         
         $transaction = Transaction::with(['items', 'customer', 'cashier'])
             ->where('invoice_code', $invoiceCode)
-            ->firstOrFail();
+            ->orWhere('notes', 'like', "%{$invoiceCode}%")
+            ->first();
+
+        if (!$transaction) {
+            // Check if invoice belongs to ServiceOrder directly
+            $so = \App\Models\ServiceOrder::where('invoice_code', $invoiceCode)->first();
+            if ($so) {
+                $transaction = Transaction::with(['items', 'customer', 'cashier'])
+                    ->where('notes', 'like', "%{$so->invoice_code}%")
+                    ->first();
+            }
+        }
+
+        if (!$transaction) {
+            abort(404, 'Transaksi tidak ditemukan.');
+        }
+
+        $serviceOrder = null;
+        if (preg_match('/Service Order:\s*(SO\/[\d\/]+)/', $transaction->notes ?? '', $matches)) {
+            $serviceOrder = \App\Models\ServiceOrder::with(['vehicle', 'technician'])->where('invoice_code', $matches[1])->first();
+        }
 
         return view('print.store-receipt', [
+            'transaction' => $transaction,
+            'serviceOrder' => $serviceOrder,
+        ]);
+    }
+
+    /**
+     * Menampilkan halaman cetak bukti transaksi Retur & Penukaran Barang.
+     */
+    public function returnReceipt($invoice)
+    {
+        $invoiceCode = str_replace('-', '/', $invoice);
+
+        $transaction = Transaction::with(['items.product', 'customer', 'cashier', 'journalEntries.account'])
+            ->where('invoice_code', $invoiceCode)
+            ->firstOrFail();
+
+        return view('print.store-return', [
             'transaction' => $transaction
         ]);
     }

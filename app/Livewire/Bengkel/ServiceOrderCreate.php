@@ -34,7 +34,7 @@ class ServiceOrderCreate extends Component
     public $searchResults = [];
 
     // Services (jasa)
-    public $services = [];
+    public $services = []; 
 
     // Modal & Part Search State (for blade compatibility)
     public $showPartModal = false;
@@ -80,12 +80,25 @@ class ServiceOrderCreate extends Component
             ->get();
     }
 
-    // Blade expects searchParts() using partSearch
+    public function updatedPartSearch()
+    {
+        if (strlen($this->partSearch) < 2) {
+            $this->searchedParts = [];
+            return;
+        }
+        $this->searchedParts = Product::where('type', 'GOODS')
+            ->where('is_active', true)
+            ->where(function ($q) {
+                $q->where('name', 'ilike', "%{$this->partSearch}%")
+                  ->orWhere('sku', 'ilike', "%{$this->partSearch}%");
+            })
+            ->limit(10)
+            ->get();
+    }
+
     public function searchParts()
     {
-        $this->searchProduct = $this->partSearch;
-        $this->searchProducts();
-        $this->searchedParts = $this->searchResults;
+        $this->updatedPartSearch();
     }
 
     public function selectPart($id)
@@ -103,17 +116,33 @@ class ServiceOrderCreate extends Component
     {
         if ($this->selectedPartId) {
             $price = (float) $this->selectedPartPrice;
-            // apply discount if any
             if ($this->partDiscount > 0) {
                 $price = $price * (1 - $this->partDiscount / 100);
             }
-            $this->items[] = [
-                'product_id' => $this->selectedPartId,
-                'item_name' => $this->selectedPartName,
-                'name' => $this->selectedPartName,
-                'price' => $price,
-                'quantity' => (int) $this->partQuantity ?: 1,
-            ];
+            $qty = (int) $this->partQuantity > 0 ? (int) $this->partQuantity : 1;
+            
+            // Cek apakah item sudah ada di list
+            $existingIndex = null;
+            foreach ($this->items as $idx => $item) {
+                if (($item['product_id'] ?? null) == $this->selectedPartId) {
+                    $existingIndex = $idx;
+                    break;
+                }
+            }
+
+            if ($existingIndex !== null) {
+                $this->items[$existingIndex]['quantity'] += $qty;
+                $this->items[$existingIndex]['subtotal'] = $this->items[$existingIndex]['quantity'] * $this->items[$existingIndex]['price'];
+            } else {
+                $this->items[] = [
+                    'product_id' => $this->selectedPartId,
+                    'item_name' => $this->selectedPartName,
+                    'name' => $this->selectedPartName,
+                    'price' => $price,
+                    'quantity' => $qty,
+                    'subtotal' => $qty * $price,
+                ];
+            }
         }
         $this->reset(['partSearch', 'searchedParts', 'selectedPartId', 'selectedPartName', 'selectedPartPrice', 'partQuantity', 'partDiscount', 'searchProduct', 'searchResults']);
         $this->partQuantity = 1;
@@ -129,8 +158,9 @@ class ServiceOrderCreate extends Component
                 'product_id' => $product->id,
                 'item_name' => $product->name,
                 'name' => $product->name,
-                'price' => $product->price_selling,
+                'price' => (float) $product->price_selling,
                 'quantity' => 1,
+                'subtotal' => (float) $product->price_selling,
             ];
         }
         $this->searchResults = [];
@@ -147,10 +177,9 @@ class ServiceOrderCreate extends Component
 
     public function addService()
     {
-        // Support both legacy (empty service row) and modal with serviceName
         if (!empty($this->serviceName)) {
             $this->services[] = [
-                'technician_id' => '',
+                'technician_id' => $this->technicianId ?: null,
                 'service_name' => $this->serviceName,
                 'cost' => (float) $this->servicePrice,
                 'description' => $this->serviceDescription,
@@ -159,11 +188,6 @@ class ServiceOrderCreate extends Component
             $this->showServiceModal = false;
             return;
         }
-        $this->services[] = [
-            'technician_id' => '',
-            'service_name' => '',
-            'cost' => 0,
-        ];
     }
 
     public function removeService($index)
@@ -190,13 +214,23 @@ class ServiceOrderCreate extends Component
             'complaint' => 'required|string|min:3',
         ]);
 
+        $partsTotal = collect($this->items)->sum(fn($i) => ($i['quantity'] ?? 1) * ($i['price'] ?? 0));
+        $servicesTotal = collect($this->services)->sum(fn($s) => $s['cost'] ?? 0);
+        $subtotal = $partsTotal + $servicesTotal;
+        $discountAmount = $subtotal * ((float) $this->discount / 100);
+        $finalAmount = max(0, $subtotal - $discountAmount);
+
         $order = ServiceOrder::create([
             'customer_id' => $this->customerId,
             'vehicle_id' => $this->vehicleId,
             'user_id' => Auth::id(),
             'technician_id' => $this->technicianId ?: null,
             'complaint' => $this->complaint,
-            'discount' => $this->discount,
+            'parts_cost' => $partsTotal,
+            'service_cost' => $servicesTotal,
+            'discount' => $discountAmount,
+            'final_amount' => $finalAmount,
+            'status' => 'PENDING',
             'notes' => $this->notes,
         ]);
 
@@ -213,7 +247,7 @@ class ServiceOrderCreate extends Component
         foreach ($this->services as $svc) {
             ServiceOrderService::create([
                 'service_order_id' => $order->id,
-                'technician_id' => $svc['technician_id'] ?: null,
+                'technician_id' => $svc['technician_id'] ?? ($this->technicianId ?: null),
                 'service_name' => $svc['service_name'] ?? 'Jasa',
                 'cost' => $svc['cost'] ?? 0,
             ]);
@@ -227,9 +261,11 @@ class ServiceOrderCreate extends Component
 
     public function render()
     {
-        $subtotal = collect($this->items)->sum(fn($i) => ($i['quantity'] ?? 1) * ($i['price'] ?? 0));
+        $partsTotal = collect($this->items)->sum(fn($i) => ($i['quantity'] ?? 1) * ($i['price'] ?? 0));
+        $servicesTotal = collect($this->services)->sum(fn($s) => $s['cost'] ?? 0);
+        $subtotal = $partsTotal + $servicesTotal;
         $discountAmount = $subtotal * ((float) $this->discount / 100);
-        $total = $subtotal - $discountAmount + collect($this->services)->sum(fn($s) => $s['cost'] ?? 0);
+        $total = max(0, $subtotal - $discountAmount);
 
         return view('livewire.bengkel.service-order-create', [
             'customers' => $this->customers,
@@ -237,6 +273,8 @@ class ServiceOrderCreate extends Component
             'technicians' => $this->technicians,
             'items' => $this->items,
             'services' => $this->services,
+            'partsTotal' => $partsTotal,
+            'servicesTotal' => $servicesTotal,
             'subtotal' => $subtotal,
             'discountAmount' => $discountAmount,
             'total' => $total,

@@ -21,12 +21,14 @@ class CustomerProfile extends Component
     public $year = '';
     public $plateNumber = '';
     public $color = '';
+    public $customerType='retail';
 
     protected $rules = [
         'name' => 'required|string|max:255',
         'phone' => 'nullable|string|max:20',
         'email' => 'nullable|email',
         'address' => 'nullable|string',
+        'customerType' => 'required|in:retail,reseller', 
     ];
 
     public function mount($id)
@@ -37,6 +39,7 @@ class CustomerProfile extends Component
         $this->phone = $customer->phone;
         $this->email = $customer->email;
         $this->address = $customer->address;
+        $this->customerType = $customer->customer_type ?? 'retail'; 
     }
 
     public function render()
@@ -53,6 +56,7 @@ class CustomerProfile extends Component
             'phone' => $this->phone,
             'email' => $this->email,
             'address' => $this->address,
+            'customer_type' => $this->customerType, 
         ]);
         session()->flash('success', 'Profil pelanggan berhasil diperbarui.');
     }

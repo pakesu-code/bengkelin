@@ -15,7 +15,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        if (str_starts_with(PHP_OS, 'WIN')) {
+            $this->app->singleton('files', function () {
+                return new \App\Services\WindowsSafeFilesystem;
+            });
+        }
     }
 
     /**

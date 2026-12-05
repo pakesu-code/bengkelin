@@ -1,3 +1,11 @@
+@php
+    $isEditMode = $isEditMode ?? false;
+    $categories = $categories ?? [];
+    $units = $units ?? [];
+    $suppliers = $suppliers ?? [];
+    $brands = $brands ?? [];
+    $importFile = $importFile ?? null;
+@endphp
 <div class="space-y-8 animate-in fade-in duration-500">
     <!-- Header Page -->
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white dark:bg-zinc-900 p-8 rounded-[2rem] border border-zinc-200 dark:border-zinc-800 shadow-sm relative overflow-hidden">
@@ -10,7 +18,13 @@
                 Kelola data barang retail, pantau stok fisik, dan atur harga jual harian.
             </flux:subheading>
         </div>
-        <div class="relative z-10">
+        <div class="relative z-10 flex flex-wrap gap-2">
+            <flux:button wire:click="export" variant="ghost" icon="arrow-down-tray" class="font-bold border border-zinc-200 dark:border-zinc-800">
+                Export CSV/Excel
+            </flux:button>
+            <flux:button wire:click="openImportModal" variant="ghost" icon="arrow-up-tray" class="font-bold border border-zinc-200 dark:border-zinc-800">
+                Import Products
+            </flux:button>
             <flux:button wire:click="create" variant="primary" icon="plus" class="font-bold bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 border-none shadow-lg">
                 Tambah Produk
             </flux:button>
@@ -49,7 +63,8 @@
                     <tr>
                         <th class="px-6 py-4">Produk</th>
                         <th class="px-6 py-4 text-center">Kategori</th>
-                        <th class="px-6 py-4 text-right">Harga Jual</th>
+                        <th class="px-6 py-4 text-right">Harga Konsumen</th>
+                        <th class="px-6 py-4 text-right">Harga Reseller</th>
                         <th class="px-6 py-4 text-center">Stok</th>
                         <th class="px-6 py-4 text-center">Status</th>
                         <th class="px-6 py-4 text-center">Aksi</th>
@@ -61,7 +76,8 @@
                             <td class="px-6 py-4 flex items-center gap-4">
                                 <div class="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-zinc-800 flex-shrink-0 overflow-hidden border border-zinc-200 dark:border-zinc-700 shadow-inner group-hover:scale-105 transition-transform">
                                     @if($product->image_path)
-                                        <img src="{{ asset('storage/' . $product->image_path) }}" class="w-full h-full object-cover">
+                                        <!--<img src="{{ asset('storage/' . $product->image_path) }}" class="w-full h-full object-cover">-->
+                                        <img src="{{ asset($product->image_path) }}" class="w-full h-full object-cover">
                                     @else
                                         <div class="flex items-center justify-center h-full text-zinc-300 dark:text-zinc-600">
                                             <flux:icon name="photo" class="w-6 h-6" />
@@ -90,6 +106,12 @@
                                     Rp {{ number_format($product->price_selling, 0, ',', '.') }}
                                 </div>
                                 <div class="text-[9px] text-zinc-400 font-medium">Margin: Rp {{ number_format($product->price_selling - $product->price_capital, 0) }}</div>
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <div class="font-mono font-black text-zinc-900 dark:text-zinc-100">
+                                    Rp {{ number_format($product->price_reseller, 0, ',', '.') }}
+                                </div>
+                                <div class="text-[9px] text-zinc-400 font-medium">Margin: Rp {{ number_format($product->price_reseller - $product->price_capital, 0) }}</div>
                             </td>
                             <td class="px-6 py-4 text-center">
                                 <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl font-mono text-xs font-black {{ $product->stock_current <= $product->stock_min_alert ? 'bg-red-50 text-red-600 border border-red-100 animate-pulse' : 'bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border border-zinc-100 dark:border-zinc-700' }}">
@@ -189,6 +211,7 @@
                         <div class="p-6 bg-zinc-50 dark:bg-zinc-800/50 rounded-3xl border border-zinc-100 dark:border-zinc-800 space-y-4 shadow-inner">
                             <flux:input wire:model="price_capital" label="Harga Modal (HPP)" type="number" icon="banknotes" prefix="Rp" class="font-mono font-bold" />
                             <flux:input wire:model="price_selling" label="Harga Jual Konsumen" type="number" icon="banknotes" prefix="Rp" class="font-mono font-black text-blue-600 dark:text-blue-400" />
+                            <flux:input wire:model="price_reseller" label="Harga Jual Reseller" type="number" icon="banknotes" prefix="Rp" class="font-mono font-black text-blue-600 dark:text-blue-400" />
                         </div>
                         
                         <div class="p-6 bg-zinc-50 dark:bg-zinc-800/50 rounded-3xl border border-zinc-100 dark:border-zinc-800 space-y-4 shadow-inner">
@@ -215,6 +238,81 @@
                     </flux:button>
                 </div>
             </form>
+        </div>
+    </flux:modal>
+
+    <!-- MODAL IMPORT PRODUK CSV -->
+    <flux:modal name="import-modal" class="max-w-xl">
+        <div class="space-y-6">
+            <div>
+                <flux:heading size="lg" class="font-black uppercase tracking-tight">Import Data Produk / Sparepart</flux:heading>
+                <flux:subheading class="text-zinc-500">Unggah file CSV untuk menambahkan produk baru secara massal atau memperbarui data produk yang sudah ada.</flux:subheading>
+            </div>
+
+            <!-- Download Template Box -->
+            <div class="p-5 bg-blue-50/60 dark:bg-blue-950/30 rounded-2xl border border-blue-100 dark:border-blue-900/40 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-blue-700 dark:text-blue-300">
+                        <flux:icon name="arrow-down-tray" class="w-4 h-4 text-blue-500" />
+                        Template CSV Standar Excel
+                    </div>
+                    <flux:button wire:click="downloadTemplate" variant="ghost" size="xs" icon="arrow-down-tray" class="font-bold text-blue-600 dark:text-blue-400 hover:underline">
+                        Download Template
+                    </flux:button>
+                </div>
+                <p class="text-xs text-zinc-600 dark:text-zinc-400">
+                    Gunakan template standar agar format kolom (SKU, Nama, Kategori, Satuan, Harga, dll.) sesuai dan dapat terbaca otomatis oleh Excel dan sistem.
+                </p>
+            </div>
+
+            <!-- Upload File Input -->
+            <div class="space-y-3">
+                <label class="block text-[10px] font-black uppercase text-zinc-400 tracking-[0.2em]">Upload File CSV (.csv / .txt)</label>
+                <div class="p-6 border-2 border-dashed border-zinc-200 dark:border-zinc-800 rounded-2xl text-center bg-zinc-50 dark:bg-zinc-950 hover:border-blue-400 transition-colors">
+                    <input type="file" wire:model="importFile" accept=".csv,.txt" class="hidden" id="csvFileInput" />
+                    <label for="csvFileInput" class="cursor-pointer flex flex-col items-center gap-2">
+                        <div class="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-400">
+                            <flux:icon name="arrow-up-tray" class="w-6 h-6 text-blue-500" />
+                        </div>
+                        <div class="text-xs font-bold text-zinc-800 dark:text-zinc-200">
+                            @if($importFile)
+                                <span class="text-blue-600 dark:text-blue-400 font-mono">{{ $importFile->getClientOriginalName() }}</span>
+                            @else
+                                Klik di sini untuk memilih file CSV
+                            @endif
+                        </div>
+                        <div class="text-[10px] text-zinc-400 uppercase tracking-wider font-mono">Format .csv atau .txt (Maksimal 5MB)</div>
+                    </label>
+                </div>
+
+                @error('importFile')
+                    <p class="text-xs text-red-500 font-bold mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <!-- Info Otomatisasi Master Data -->
+            <div class="p-4 bg-emerald-50/60 dark:bg-emerald-950/30 rounded-2xl border border-emerald-100 dark:border-emerald-900/40 text-xs text-emerald-800 dark:text-emerald-300 space-y-1">
+                <div class="font-black uppercase tracking-wider text-[10px] flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
+                    <flux:icon name="sparkles" class="w-3.5 h-3.5" />
+                    Fitur Cerdas Import:
+                </div>
+                <ul class="list-disc pl-4 space-y-0.5 text-[11px] text-zinc-600 dark:text-zinc-400 font-medium">
+                    <li>Jika SKU sudah ada, data produk akan diperbarui secara otomatis.</li>
+                    <li>Kategori, Satuan, & Merek baru yang belum ada di database akan dibuatkan otomatis.</li>
+                    <li>Mendukung delimiter koma (<code>,</code>) dan titik koma (<code>;</code>) standar Excel Indonesia.</li>
+                </ul>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex justify-end gap-3 pt-4 border-t border-zinc-100 dark:border-zinc-800">
+                <flux:modal.close>
+                    <flux:button variant="ghost" class="font-bold">Batal</flux:button>
+                </flux:modal.close>
+                <flux:button wire:click="processImport" wire:loading.attr="disabled" wire:target="processImport, importFile" variant="primary" icon="arrow-up-tray" class="font-black uppercase tracking-widest text-xs">
+                    <span wire:loading.remove wire:target="processImport">Proses Import Sekarang</span>
+                    <span wire:loading wire:target="processImport">Mengimpor Data...</span>
+                </flux:button>
+            </div>
         </div>
     </flux:modal>
 </div>

@@ -27,6 +27,12 @@ class User extends Authenticatable
         'password',
         'role',
         'is_active',
+        'position_title',
+        'phone',
+        'basic_salary',
+        'bonus_allowance',
+        'bank_name',
+        'bank_account',
     ];
 
     /**
@@ -52,7 +58,14 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'basic_salary' => 'decimal:2',
+            'bonus_allowance' => 'decimal:2',
         ];
+    }
+
+    public function getTotalSalaryAttribute()
+    {
+        return (float) $this->basic_salary + (float) $this->bonus_allowance;
     }
 
     /**

@@ -82,7 +82,8 @@ class Dashboard extends Component
             return TransactionItem::query()
                 ->join('products', 'transaction_items.product_id', '=', 'products.id')
                 ->whereHas('transaction', function ($q) {
-                    $q->where('type', 'STORE_SALE')
+                    //$q->where('type', 'STORE_SALE')
+                    $q->whereIn('type', ['STORE_SALE', 'SERVICE_FEE'])
                       ->whereMonth('transactions.created_at', date('m'))
                       ->whereYear('transactions.created_at', date('Y'));
                 })

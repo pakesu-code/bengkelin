@@ -19,18 +19,20 @@ class CustomerIndex extends Component
     public $phone = '';
     public $email = '';
     public $address = '';
+    public $customerType = ''; 
 
     protected $rules = [
         'name' => 'required|string|max:255',
         'phone' => 'nullable|string|max:20',
         'email' => 'nullable|email|max:255',
         'address' => 'nullable|string',
+        'customerType'=>'nullable|string',
     ];
 
     public function render()
     {
         $customers = Customer::query()
-            ->when($this->search, fn($q) => $q->where('name', 'like', "%{$this->search}%")->orWhere('phone', 'like', "%{$this->search}%"))
+            ->when($this->search, fn($q) => $q->where('name', 'like', "%{$this->search}%")->orWhere('phone', 'like', "%{$this->search}%")->orWhere('customer_type', 'like', "%{$this->search}%"))
             ->latest()
             ->paginate(15);
 
@@ -40,13 +42,18 @@ class CustomerIndex extends Component
     public function save()
     {
         $this->validate();
-        Customer::updateOrCreate(['id' => $this->customerId], [
+        //dd($this->customerType);
+        $ctm =Customer::updateOrCreate(['id' => $this->customerId], [
             'name' => $this->name,
             'phone' => $this->phone,
             'email' => $this->email,
             'address' => $this->address,
+            'customer_type' => $this->customerType,
         ]);
-        $this->reset(['showModal', 'customerId', 'name', 'phone', 'email', 'address']);
+
+        //dd($ctm);
+        
+        $this->reset(['showModal', 'customerId', 'name', 'phone', 'email', 'address','customerType']);
         session()->flash('success', 'Pelanggan berhasil disimpan.');
     }
 
@@ -59,6 +66,7 @@ class CustomerIndex extends Component
         $this->email = $c->email;
         $this->address = $c->address;
         $this->showModal = true;
+        $this->customerType = $c->customer_type; 
     }
 
     public function delete($id)
@@ -70,5 +78,6 @@ class CustomerIndex extends Component
     public function resetForm()
     {
         $this->reset(['showModal', 'customerId', 'name', 'phone', 'email', 'address']);
+        $this->customerType = 'retail';
     }
 }

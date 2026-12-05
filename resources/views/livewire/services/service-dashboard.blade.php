@@ -11,7 +11,7 @@
             </flux:subheading>
         </div>
         <div class="flex gap-3 w-full md:w-auto relative z-10">
-            <flux:button href="{{ route('service.transaction') }}" variant="primary" icon="wrench-screwdriver" class="flex-1 font-bold text-indigo-100 bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-500/20">
+            <flux:button href="{{ route('services.service-transaction') }}" variant="primary" icon="wrench-screwdriver" class="flex-1 font-bold text-indigo-100 bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-500/20">
                 Jasa Baru
             </flux:button>
             <flux:button href="{{ route('service.commission-report') }}" variant="ghost" icon="document-chart-bar" class="font-bold border border-zinc-200 dark:border-zinc-700">

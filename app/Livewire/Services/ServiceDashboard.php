@@ -61,7 +61,7 @@ class ServiceDashboard extends Component
             ->whereMonth('created_at', date('m'))
             ->whereYear('created_at', date('Y'))
             ->whereNotNull('customer_id')
-            ->with('member.user')
+            //->with('member.user')
             ->select('customer_id', DB::raw('SUM(final_amount) as total_spent'))
             ->groupBy('customer_id')
             ->orderBy('total_spent', 'desc')

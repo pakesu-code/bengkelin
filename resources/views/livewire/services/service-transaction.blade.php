@@ -1,4 +1,4 @@
-﻿<div class="space-y-8 animate-in fade-in duration-500">
+<div class="space-y-8 animate-in fade-in duration-500" x-on:open-print-window.window="window.open($event.detail.url, '_blank', 'width=450,height=600')">
     <!-- Header Section -->
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-white dark:bg-zinc-900 p-8 rounded-[2.5rem] border border-zinc-200 dark:border-zinc-800 shadow-sm relative overflow-hidden">
         <div class="absolute top-0 right-0 -mr-12 -mt-12 w-48 h-48 bg-blue-500/5 rounded-full blur-3xl"></div>
@@ -16,6 +16,18 @@
             </span>
         </div>
     </div>
+
+    @if(!\App\Models\CashierShift::getActiveShift(auth()->id()))
+        <div class="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 font-bold text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
+            <div class="flex items-center gap-3">
+                <flux:icon name="exclamation-triangle" class="w-6 h-6 text-amber-500 shrink-0" />
+                <span>Perhatian: <strong>Shift Kasir belum dibuka</strong>. Anda tidak dapat menyimpan transaksi jasa sebelum membuka shift kasir.</span>
+            </div>
+            <a href="{{ route('store.cashier-shift') }}" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs uppercase tracking-wider shrink-0 shadow">
+                Buka Kas Shift Sekarang
+            </a>
+        </div>
+    @endif
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
@@ -35,89 +47,44 @@
                 </div>
 
                 <form wire:submit.prevent="save" class="space-y-6 relative z-10">
-                    <!-- Pilih Layanan -->
-                    <flux:select wire:model="service_id" label="Jenis Layanan / Jasa" placeholder="Pilih Layanan...">
-                        <option value="">-- Cari Layanan --</option>
+                    <!-- Pilih Layanan (Perbaikan: Menggunakan komponen opsi milik Flux UI) -->
+                    <flux:select wire:model.live="service_id" label="Jenis Layanan / Jasa">
+                        <flux:select.option value="">-- Cari Layanan --</flux:select.option>
                         @foreach($services as $svc)
-                            <option value="{{ $svc->id }}">
+                            <flux:select.option value="{{ $svc->id }}">
                                 {{ $svc->name }} - Rp {{ number_format($svc->price_selling,0,',','.') }}
-                            </option>
+                            </flux:select.option>
                         @endforeach
                     </flux:select>
 
-                    <!-- Pilih Pelaksana -->
-                    <flux:select wire:model="executor_id" label="Petugas Pelaksana" placeholder="Siapa yang mengerjakan?">
-                        <option value="">-- Pilih Staf --</option>
+                    <!-- Pilih Pelaksana (Perbaikan: Menggunakan komponen opsi milik Flux UI) -->
+                    <flux:select wire:model="executor_id" label="Petugas Pelaksana">
+                        <flux:select.option value="">-- Pilih Staf --</flux:select.option>
                         @foreach($executors as $user)
-                            <option value="{{ $user->id }}">{{ $user->name }}</option>
+                            <flux:select.option value="{{ $user->id }}">{{ $user->name }}</flux:select.option>
                         @endforeach
                     </flux:select>
 
                     <!-- Pilih Pelanggan (Autocomplete) -->
-                    <div class="relative w-full" x-data="{ open: false }">
-                        <label class="text-sm font-semibold text-zinc-800 dark:text-white mb-2 block">Nama Pelanggan (Ahli)</label>
-                        <div class="flex gap-2">
-                            <input 
-                                wire:model.live.debounce.300ms="searchCustomer" 
-                                @focus="open = true"
-                                @click.away="open = false"
-                                type="text" 
-                                placeholder="Cari nama pelanggan..." 
-                                class="w-full px-4 py-2.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 text-sm transition-all"
-                            >
-                            @if($customer_id)
-                                <button type="button" wire:click="selectCustomer(null, '')" class="px-3 bg-red-100 text-red-600 hover:bg-red-200 rounded-xl text-xs font-bold shrink-0 transition-colors">Batal</button>
-                            @endif
-                        </div>
-
-                        <!-- Terpilih Info -->
-                        @if($customer_id && $selectedCustomerName)
-                            <div class="mt-2 px-3 py-2 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-xl text-xs font-bold flex items-center gap-2 border border-blue-100 dark:border-blue-800 animate-in fade-in zoom-in duration-300">
-                                <flux:icon name="user-circle" class="w-4 h-4" />
-                                Terpilih: {{ $selectedCustomerName }}
-                            </div>
-                        @else
-                            <p class="text-xs text-zinc-500 mt-1 pl-1">Abaikan jika Umum / Bukan Pelanggan</p>
-                        @endif
-
-                        <div x-show="open && $wire.searchCustomer.length > 0" 
-                             x-transition
-                             style="display: none;"
-                             class="absolute z-50 w-full mt-2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-xl overflow-hidden max-h-48 overflow-y-auto custom-scrollbar">
-                            @if(count($customers) > 0)
-                                @foreach($customers as $m)
-                                    <button type="button" wire:click="selectCustomer({{ $m->id }}, '{{ addslashes($m->user->name) }}'); open = false" 
-                                            class="w-full text-left px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800 border-b border-zinc-50 dark:border-zinc-800 last:border-0 transition-colors flex flex-col">
-                                        <span class="text-sm font-bold text-zinc-900 dark:text-zinc-100">{{ $m->user->name }}</span>
-                                        <span class="text-[10px] font-mono text-zinc-500">{{ $m->nip_nik }}</span>
-                                    </button>
-                                @endforeach
-                            @else
-                                <div class="px-4 py-3 text-sm text-zinc-500 text-center font-bold">Tidak ditemukan</div>
-                            @endif
-                        </div>
-                    </div>
-
-                    <!-- Metode Pembayaran -->
-                    <flux:select wire:model.live="payment_method" label="Metode Pembayaran">
-                        <option value="CASH">Tunai (Cash)</option>
-                        <option value="QRIS">QRIS / Transfer Bank</option>
-                        <option value="DEBT">Kasbon / Hutang Toko</option>
+                    <flux:select wire:model.live="customer_id" label="Pelanggan">
+                    <flux:select.option value="">Pilih Pelanggan</flux:select.option>
+                    @foreach($customers as $customer)
+                        <flux:select.option value="{{ $customer->id }}">{{ $customer->name }}</flux:select.option>
+                    @endforeach
                     </flux:select>
                     
-                    @if($payment_method === 'DEBT' && !$customer_id)
-                        <div class="p-3 bg-red-50 dark:bg-red-900/10 rounded-xl border border-red-100 dark:border-red-900/30 flex items-center gap-2 animate-pulse">
-                            <flux:icon name="exclamation-circle" variant="mini" class="text-red-500" />
-                            <p class="text-[10px] text-red-600 dark:text-red-400 font-bold uppercase leading-tight">Wajib pilih profil pelanggan untuk mencatat Kasbon.</p>
-                        </div>
-                    @endif
-
-                    <flux:textarea wire:model="notes" label="Catatan Tambahan (Opsional)" placeholder="Keterangan rincian jasa..." rows="2" />
+                    <!-- Metode Pembayaran (Perbaikan: Menggunakan komponen opsi milik Flux UI) -->
+                    <flux:select wire:model.live="payment_method" label="Metode Pembayaran">
+                        <flux:select.option value="CASH">Tunai (Cash)</flux:select.option>
+                        <flux:select.option value="QRIS">QRIS / Transfer Bank</flux:select.option>
+                    </flux:select>
+                    <flux:textarea wire:model="notes" label="Catatan Tambahan (Opsional)" rows="2" />
 
                     <div class="pt-4">
-                        <flux:button type="submit" variant="primary" class="w-full py-2 text-lg font-black shadow-xl shadow-blue-500/20 bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 border-none transition-all uppercase tracking-widest" icon="check-badge" :disabled="$payment_method === 'DEBT' && !$customer_id">
+                        <flux:button type="submit" variant="primary" icon="check-badge">
                             Simpan Jurnal
                         </flux:button>
+        
                     </div>
                 </form>
             </div>
@@ -174,10 +141,15 @@
                                     Rp {{ number_format($trx->final_amount, 0, ',', '.') }}
                                 </div>
                             </div>
-                            <div class="text-right leading-none">
+                            <div class="text-right leading-none space-y-1">
                                 <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-lg border border-red-100 dark:border-red-900/30 text-[10px] font-black uppercase tracking-tighter">
                                     <flux:icon name="gift" variant="mini" class="w-2.5 h-2.5" />
                                     Komisi: Rp {{ number_format($trx->items->first()->commission_amount ?? 0, 0, ',', '.') }}
+                                </div>
+                                <div class="pt-1">
+                                    <flux:button wire:click="printReceipt('{{ $trx->invoice_code }}')" icon="printer" variant="subtle" size="xs" class="font-bold rounded-lg text-[10px]">
+                                        Cetak Struk
+                                    </flux:button>
                                 </div>
                             </div>
                         </div>
@@ -195,3 +167,11 @@
         </div>
     </div>
 </div>
+<script>
+    document.addEventListener('livewire:init', () => {
+        Livewire.on('open-print-window', (event) => {
+            // Membuka jendela print baru menggunakan URL dari komponen backend
+            window.open(event.url, '_blank', 'width=800,height=600');
+        });
+    });
+</script>
